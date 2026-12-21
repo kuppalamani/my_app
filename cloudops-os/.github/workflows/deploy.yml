@@ -1,0 +1,44 @@
+name: Deploy
+
+# main → development (auto) → integration tests → production (manual approval via the
+# "production" GitHub environment's required reviewers) → smoke test → automatic rollback on failure.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Git ref to deploy (use a previous SHA to roll back the whole stack)
+        required: false
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ inputs.ref || github.sha }}" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && npm run build -w packages/core && npm run typecheck && npm test && npm run build -w services/api
+      - uses: actions/upload-artifact@v4
+        with: { name: lambda-dist, path: services/api/dist }
+
+  development:
+    needs: build
+    uses: ./.github/workflows/_deploy-env.yml
+    with: { env: development, dir: dev, ref: "${{ inputs.ref || github.sha }}" }
+    secrets: inherit
+
+  production:
+    needs: development # the "production" environment's required reviewers provide the approval gate
+    uses: ./.github/workflows/_deploy-env.yml
+    with: { env: production, dir: prod, ref: "${{ inputs.ref || github.sha }}" }
+    secrets: inherit

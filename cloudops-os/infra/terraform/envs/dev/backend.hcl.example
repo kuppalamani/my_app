@@ -1,0 +1,2 @@
+bucket = "cloudops-os-tfstate-<account-id>"
+region = "ap-south-1"

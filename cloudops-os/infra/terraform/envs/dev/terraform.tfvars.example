@@ -1,0 +1,6 @@
+owner_email              = "you@example.com"
+site_origin              = "https://main.REPLACE.amplifyapp.com"
+github_repository_url    = "https://github.com/<you>/manikanta-cloudops-os"
+github_token_secret_name = "cloudops-os/github-amplify-token"
+custom_domain            = ""
+turnstile_site_key       = ""

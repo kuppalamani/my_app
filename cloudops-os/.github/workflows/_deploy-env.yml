@@ -1,0 +1,83 @@
+name: Deploy one environment
+
+on:
+  workflow_call:
+    inputs:
+      env: { type: string, required: true }
+      dir: { type: string, required: true }
+      ref: { type: string, required: true }
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.env }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ inputs.ref }}" }
+      - uses: actions/download-artifact@v4
+        with: { name: lambda-dist, path: services/api/dist }
+      - uses: hashicorp/setup-terraform@v3
+        with: { terraform_version: 1.10.5, terraform_wrapper: false }
+      - uses: aws-actions/configure-aws-credentials@v4
+        with: { role-to-assume: "${{ vars.AWS_DEPLOY_ROLE_ARN }}", aws-region: ap-south-1 }
+
+      - name: Record current Lambda versions (rollback point)
+        id: before
+        run: |
+          for h in owner public health notifier; do
+            v=$(aws lambda get-alias --function-name "cloudops-os-${{ inputs.env }}-$h" --name live --query FunctionVersion --output text 2>/dev/null || echo none)
+            echo "$h=$v" >> "$GITHUB_OUTPUT"
+          done
+
+      - name: Terraform apply
+        working-directory: infra/terraform/envs/${{ inputs.dir }}
+        env:
+          TF_VAR_owner_email: ${{ vars.OWNER_EMAIL }}
+          TF_VAR_site_origin: ${{ vars.SITE_ORIGIN }}
+          TF_VAR_app_version: ${{ inputs.ref }}
+          TF_VAR_github_repository_url: ${{ github.server_url }}/${{ github.repository }}
+          TF_VAR_github_token_secret_name: ${{ vars.GITHUB_TOKEN_SECRET_NAME }}
+          TF_VAR_custom_domain: ${{ vars.CUSTOM_DOMAIN }}
+          TF_VAR_turnstile_site_key: ${{ vars.TURNSTILE_SITE_KEY }}
+        run: |
+          terraform init -input=false -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}" -backend-config="region=ap-south-1"
+          terraform plan -input=false -out=tfplan
+          terraform apply -input=false tfplan
+          terraform output -json platform > ../../../../platform.json
+
+      - name: Data migrations (idempotent)
+        run: |
+          echo "No migrations yet. DynamoDB is schemaless; versioned backfills go in services/api/src/migrations and run here."
+
+      - name: Build and release the web app on Amplify
+        run: |
+          APP_ID=$(jq -r .amplify_app_id platform.json)
+          BRANCH=main
+          JOB=$(aws amplify start-job --app-id "$APP_ID" --branch-name "$BRANCH" --job-type RELEASE --commit-id "${{ inputs.ref }}" --query jobSummary.jobId --output text)
+          echo "Amplify job $JOB"
+          for i in $(seq 1 90); do
+            S=$(aws amplify get-job --app-id "$APP_ID" --branch-name "$BRANCH" --job-id "$JOB" --query job.summary.status --output text)
+            echo "status=$S"; [ "$S" = SUCCEED ] && exit 0; [ "$S" = FAILED ] || [ "$S" = CANCELLED ] && exit 1; sleep 20
+          done; exit 1
+
+      - name: Smoke and integration tests
+        run: |
+          API=$(jq -r .api_endpoint platform.json)
+          EDGE=$(jq -r .public_api_origin platform.json)
+          SITE="${{ vars.SITE_ORIGIN }}"
+          bash scripts/smoke.sh "$API" "$EDGE" "$SITE"
+
+      - name: Roll back Lambda aliases on failure
+        if: failure() && steps.before.outputs.owner != 'none'
+        run: |
+          for h in owner public health notifier; do
+            v="${{ steps.before.outputs.owner }}"; [ $h = public ] && v="${{ steps.before.outputs.public }}"; [ $h = health ] && v="${{ steps.before.outputs.health }}"; [ $h = notifier ] && v="${{ steps.before.outputs.notifier }}"
+            # The notifier is new in some environments; skip it when there was no earlier version.
+            [ "$v" = none ] && continue
+            aws lambda update-alias --function-name "cloudops-os-${{ inputs.env }}-$h" --name live --function-version "$v"
+          done
+          echo "::error::Rolled Lambda aliases back. Re-run this workflow with the previous good SHA to realign Terraform state and the frontend."
