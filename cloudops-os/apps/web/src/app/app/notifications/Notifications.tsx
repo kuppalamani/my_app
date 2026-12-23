@@ -30,7 +30,7 @@ function Toggle({ id, checked, onChange, label, hint }: { id: string; checked: b
   return (
     <label htmlFor={id} className="flex cursor-pointer items-start justify-between gap-4">
       <span><span className="font-medium">{label}</span>{hint && <span className="block text-sm text-ink-muted">{hint}</span>}</span>
-      <input id={id} type="checkbox" role="switch" className="mt-1 h-5 w-5 shrink-0 accent-[#f04a44]" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      <input id={id} type="checkbox" role="switch" className="mt-1 h-5 w-5 shrink-0 accent-signal" checked={checked} onChange={(e) => onChange(e.target.checked)} />
     </label>
   );
 }
@@ -38,7 +38,7 @@ function Toggle({ id, checked, onChange, label, hint }: { id: string; checked: b
 function CopyText({ text }: { text: string }) {
   const [done, setDone] = useState(false);
   return (
-    <div className="flex items-start gap-2 rounded-lg bg-[#141414] p-3">
+    <div className="flex items-start gap-2 rounded-lg bg-sunken p-3">
       <code className="min-w-0 flex-1 whitespace-pre-wrap break-words text-xs text-ink">{text}</code>
       <button type="button" className="shrink-0 text-xs text-signal underline" onClick={async () => { try { await navigator.clipboard.writeText(text); setDone(true); setTimeout(() => setDone(false), 1500); } catch { /* clipboard blocked */ } }}>{done ? "Copied" : "Copy"}</button>
     </div>
@@ -146,12 +146,12 @@ export function Notifications() {
                 <input id="n-num" className="field" inputMode="tel" placeholder="+919876543210" value={f.whatsappNumber} onChange={(e) => set("whatsappNumber", e.target.value)} />
               </div>
               <label className="flex items-start gap-3 self-end text-sm">
-                <input type="checkbox" className="mt-1 h-4 w-4 accent-[#f04a44]" checked={f.optIn} onChange={(e) => set("optIn", e.target.checked)} />
+                <input type="checkbox" className="mt-1 h-4 w-4 accent-signal" checked={f.optIn} onChange={(e) => set("optIn", e.target.checked)} />
                 <span>I agree to receive these alerts on WhatsApp. I can turn them off here at any time.</span>
               </label>
             </div>
 
-            <div className="grid gap-3 border-t border-[#1f1f1f] pt-4">
+            <div className="grid gap-3 border-t border-line pt-4">
               <Toggle id="n-brief" checked={f.briefingEnabled} onChange={(v) => set("briefingEnabled", v)} label="Daily schedule message" hint="Which shift you're on and that day's plans." />
               {f.briefingEnabled && (
                 <div className="grid grid-cols-2 gap-3">
@@ -162,7 +162,7 @@ export function Notifications() {
               )}
             </div>
 
-            <div className="grid gap-3 border-t border-[#1f1f1f] pt-4 sm:grid-cols-2">
+            <div className="grid gap-3 border-t border-line pt-4 sm:grid-cols-2">
               <div><label htmlFor="n-shift" className="mb-1 block text-sm text-ink-muted">Before each shift</label>
                 <select id="n-shift" className="field" value={f.shiftReminderMinutes} onChange={(e) => set("shiftReminderMinutes", Number(e.target.value))}>
                   <option value={0}>No reminder</option><option value={30}>30 minutes before</option><option value={60}>1 hour before</option><option value={90}>1.5 hours before</option><option value={120}>2 hours before</option><option value={180}>3 hours before</option>
@@ -174,7 +174,7 @@ export function Notifications() {
               <p className="text-xs text-ink-faint sm:col-span-2">A single day or plan can override these from the roster calendar.</p>
             </div>
 
-            <div className="grid gap-3 border-t border-[#1f1f1f] pt-4">
+            <div className="grid gap-3 border-t border-line pt-4">
               <Toggle id="n-nudge" checked={f.rosterNudgeEnabled} onChange={(v) => set("rosterNudgeEnabled", v)} label="Remind me to upload next week's roster" hint="Only sent if next week is still empty." />
               {f.rosterNudgeEnabled && (
                 <div className="grid grid-cols-2 gap-3">
@@ -184,12 +184,12 @@ export function Notifications() {
               )}
             </div>
 
-            <div className="grid gap-3 border-t border-[#1f1f1f] pt-4 sm:grid-cols-2">
+            <div className="grid gap-3 border-t border-line pt-4 sm:grid-cols-2">
               <div><label htmlFor="n-limit" className="mb-1 block text-sm text-ink-muted">Most messages per day</label><input id="n-limit" type="number" min={1} max={50} className="field" value={f.dailyLimit} onChange={(e) => set("dailyLimit", Number(e.target.value))} /></div>
               <div className="self-end"><Toggle id="n-pause" checked={f.paused} onChange={(v) => set("paused", v)} label="Pause all alerts" /></div>
             </div>
 
-            {err && <p role="alert" className="text-sm text-[#ff9aa0]">{err}</p>}
+            {err && <p role="alert" className="text-sm text-danger-ink">{err}</p>}
             <div className="flex justify-end"><button className="btn btn-primary" disabled={busy}>{busy ? "Saving…" : "Save settings"}</button></div>
           </form>
         </div>
@@ -207,7 +207,7 @@ export function Notifications() {
               <ul className="mt-4 grid gap-3">{upcoming.data!.items.map((m) => (
                 <li key={m.key}>
                   <p className="text-xs text-ink-muted">{when(m.fireAt)} · {TYPE_LABEL[m.type] ?? m.type}</p>
-                  <p className="mt-1 rounded-xl rounded-tl-sm bg-[#12261c] px-3 py-2 text-sm text-[#e7f5ec]">{m.text}</p>
+                  <p className="mt-1 rounded-xl rounded-tl-sm bg-ok-bg px-3 py-2 text-sm text-ok-ink">{m.text}</p>
                 </li>))}</ul>
             )}
           </section>
@@ -216,10 +216,10 @@ export function Notifications() {
             <h2 id="hist-h" className="font-display text-lg font-semibold">Delivery history</h2>
             {history.isLoading ? <div className="skeleton mt-4 h-32" /> : logs.length === 0 ? <p className="mt-2 text-sm text-ink-muted">Nothing sent yet.</p> : (
               <ul className="mt-3 grid gap-2">{logs.map((l) => (
-                <li key={l.id} className="border-b border-[#1a1a1a] pb-2 last:border-0">
+                <li key={l.id} className="border-b border-line pb-2 last:border-0">
                   <div className="flex items-center justify-between gap-2 text-xs">
                     <span className="text-ink-muted">{when(String(l.updatedAt))} · {TYPE_LABEL[l.type] ?? l.type}</span>
-                    <span className={l.status === "sent" || l.status === "delivered" || l.status === "read" ? "text-ok" : l.status === "failed" ? "text-[#ff9aa0]" : "text-warn"}>
+                    <span className={l.status === "sent" || l.status === "delivered" || l.status === "read" ? "text-ok" : l.status === "failed" ? "text-danger-ink" : "text-warn"}>
                       {l.status === "sent" ? "Sent" : l.status === "failed" ? "Failed" : l.status === "suppressed" ? "Not sent" : l.status}
                     </span>
                   </div>

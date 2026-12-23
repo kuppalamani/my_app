@@ -70,7 +70,7 @@ function PostDialog({ draft, rec, accounts, campaigns, onClose }: { draft: Draft
             <div><label htmlFor="sp-c" className="mb-1 block text-sm text-ink-muted">Campaign</label><select id="sp-c" className="field" value={f.campaignId} onChange={set("campaignId")}><option value="">None</option>{campaigns.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></div>
           </div>
           <div>
-            <label htmlFor="sp-cap" className="mb-1 flex justify-between text-sm text-ink-muted"><span>Caption</span><span className={used > lim.captionMax ? "text-[#ff9aa0]" : ""}>{used.toLocaleString("en-US")} / {lim.captionMax.toLocaleString("en-US")}</span></label>
+            <label htmlFor="sp-cap" className="mb-1 flex justify-between text-sm text-ink-muted"><span>Caption</span><span className={used > lim.captionMax ? "text-danger-ink" : ""}>{used.toLocaleString("en-US")} / {lim.captionMax.toLocaleString("en-US")}</span></label>
             <textarea id="sp-cap" rows={6} className="field" value={f.caption} onChange={set("caption")} placeholder="Lead with the point; the first two lines are all most people see." />
           </div>
           <div><label htmlFor="sp-h" className="mb-1 block text-sm text-ink-muted">Hashtags ({tags.length})</label><input id="sp-h" className="field" placeholder="#AWS #SRE #DevOps" value={f.hashtags} onChange={set("hashtags")} /></div>
@@ -81,15 +81,15 @@ function PostDialog({ draft, rec, accounts, campaigns, onClose }: { draft: Draft
         </div>
         <aside className="grid content-start gap-3">
           <p className="text-sm text-ink-muted">Preview</p>
-          <div className="rounded-xl border border-[#2c2c2c] bg-[#0b0b0b] p-4">
-            <div className="flex items-center gap-2"><span className="grid h-8 w-8 place-items-center rounded-full bg-[#1a1a1a] text-xs font-semibold">MK</span><span><span className="block text-sm font-semibold">{acc?.handle ?? "Choose an account"}</span><span className="text-xs text-ink-faint">{lim.label}</span></span></div>
-            {f.postType !== "text" && f.postType !== "article" && <div className="mt-3 grid aspect-square place-items-center rounded-lg border border-dashed border-[#2c2c2c] text-xs text-ink-faint">{TYPES.find(([k]) => k === f.postType)?.[1]} goes here</div>}
+          <div className="rounded-xl border border-line-strong bg-sunken p-4">
+            <div className="flex items-center gap-2"><span className="grid h-8 w-8 place-items-center rounded-full bg-indigo text-xs font-semibold">MK</span><span><span className="block text-sm font-semibold">{acc?.handle ?? "Choose an account"}</span><span className="text-xs text-ink-faint">{lim.label}</span></span></div>
+            {f.postType !== "text" && f.postType !== "article" && <div className="mt-3 grid aspect-square place-items-center rounded-lg border border-dashed border-line-strong text-xs text-ink-faint">{TYPES.find(([k]) => k === f.postType)?.[1]} goes here</div>}
             <p className="mt-3 whitespace-pre-wrap break-words text-sm">{fullCaption({ caption: f.caption, hashtags: tags, callToAction: f.callToAction }) || <span className="text-ink-faint">Your caption appears here.</span>}</p>
           </div>
-          {checks.length > 0 && <ul className="grid gap-1 text-sm">{checks.map((c, i) => <li key={i} className={c.level === "error" ? "text-[#ff9aa0]" : "text-warn"}>{c.level === "error" ? "Fix: " : "Tip: "}{c.message}</li>)}</ul>}
+          {checks.length > 0 && <ul className="grid gap-1 text-sm">{checks.map((c, i) => <li key={i} className={c.level === "error" ? "text-danger-ink" : "text-warn"}>{c.level === "error" ? "Fix: " : "Tip: "}{c.message}</li>)}</ul>}
         </aside>
       </div>
-      {err && <p role="alert" className="mt-3 text-sm text-[#ff9aa0]">{err}</p>}
+      {err && <p role="alert" className="mt-3 text-sm text-danger-ink">{err}</p>}
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
         {rec ? <button className="btn btn-danger" onClick={remove}>Delete</button> : <span />}
         <div className="flex flex-wrap gap-2">
@@ -126,12 +126,12 @@ function PublishDialog({ post, account, onClose }: { post: Rec | null; account?:
     <Dialog open onClose={onClose} title={`Publish to ${pl?.label}`}>
       <p className="text-sm text-ink-muted">Direct publishing needs {pl?.label}&apos;s API connected for {account?.handle ?? "this account"}, which isn&apos;t set up. Until then, post it yourself in three steps and it&apos;s recorded here.</p>
       <ol className="mt-4 grid list-decimal gap-4 pl-5 text-sm">
-        <li><p className="font-medium">Copy the caption</p><pre className="mt-2 max-h-40 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-[#141414] p-3 font-sans text-sm">{text}</pre>
+        <li><p className="font-medium">Copy the caption</p><pre className="mt-2 max-h-40 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-sunken p-3 font-sans text-sm">{text}</pre>
           <button className="btn btn-quiet mt-2" onClick={copy}>{copied ? "Copied" : "Copy caption and hashtags"}</button></li>
         <li><p className="font-medium">Post it on {pl?.label}</p><a className="btn btn-quiet mt-2" href={pl?.url} target="_blank" rel="noopener noreferrer">Open {pl?.label}</a>{post.postType !== "text" && <p className="mt-1 text-ink-faint">Attach the {post.postType} there.</p>}</li>
         <li><p className="font-medium">Record it</p><label htmlFor="pb-l" className="mt-2 block text-ink-muted">Post link (optional)</label><input id="pb-l" className="field mt-1" inputMode="url" placeholder="https://" value={link} onChange={(e) => setLink(e.target.value)} /></li>
       </ol>
-      {err && <p role="alert" className="mt-3 text-sm text-[#ff9aa0]">{err}</p>}
+      {err && <p role="alert" className="mt-3 text-sm text-danger-ink">{err}</p>}
       <div className="mt-4 flex justify-end gap-2"><button className="btn btn-quiet" onClick={onClose}>Cancel</button><button className="btn btn-accent" onClick={done}>Mark as published</button></div>
     </Dialog>
   );
@@ -167,13 +167,13 @@ export function Social() {
         <button className="btn btn-primary" disabled={!accs.length} onClick={() => setEditing({ d: blank(acct === "all" ? accs[0]?.id ?? "" : acct), rec: null })}>New post</button>
       </div>
       <div className="-mx-1 mt-5 flex gap-2 overflow-x-auto px-1 pb-1 sm:flex-wrap" role="group" aria-label="Account">
-        <button onClick={() => setAcct("all")} aria-pressed={acct === "all"} className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-sm ${acct === "all" ? "border-ink bg-ink font-semibold text-[#050505]" : "border-[#2c2c2c] text-ink-muted"}`}>All accounts</button>
-        {accs.map((a) => <button key={a.id} onClick={() => setAcct(a.id)} aria-pressed={acct === a.id} className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-sm ${acct === a.id ? "border-ink bg-ink font-semibold text-[#050505]" : "border-[#2c2c2c] text-ink-muted"}`}>{PLATFORM[a.platform as Platform]?.label} · {PURPOSE_LABEL[a.purpose] ?? a.handle}</button>)}
+        <button onClick={() => setAcct("all")} aria-pressed={acct === "all"} className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-sm ${acct === "all" ? "border-ink bg-ink font-semibold text-on-ink" : "border-line-strong text-ink-muted"}`}>All accounts</button>
+        {accs.map((a) => <button key={a.id} onClick={() => setAcct(a.id)} aria-pressed={acct === a.id} className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-sm ${acct === a.id ? "border-ink bg-ink font-semibold text-on-ink" : "border-line-strong text-ink-muted"}`}>{PLATFORM[a.platform as Platform]?.label} · {PURPOSE_LABEL[a.purpose] ?? a.handle}</button>)}
       </div>
-      {due.length > 0 && <div className="glass-card mt-4 flex flex-wrap items-center justify-between gap-3 border-[#5c1a17] p-4"><p className="text-sm"><span className="font-semibold text-signal">{due.length} scheduled post{due.length > 1 ? "s are" : " is"} due now.</span> Publish {due.length > 1 ? "them" : "it"} and mark as published.</p><button className="btn btn-accent" onClick={() => setPublishing(due[0]!)}>Publish next</button></div>}
-      {failed.length > 0 && <p role="alert" className="glass-card mt-4 p-4 text-sm text-[#ff9aa0]">{failed.length} post{failed.length > 1 ? "s" : ""} failed to publish. Open {failed.length > 1 ? "them" : "it"} to retry.</p>}
+      {due.length > 0 && <div className="glass-card mt-4 flex flex-wrap items-center justify-between gap-3 border-danger-line p-4"><p className="text-sm"><span className="font-semibold text-signal">{due.length} scheduled post{due.length > 1 ? "s are" : " is"} due now.</span> Publish {due.length > 1 ? "them" : "it"} and mark as published.</p><button className="btn btn-accent" onClick={() => setPublishing(due[0]!)}>Publish next</button></div>}
+      {failed.length > 0 && <p role="alert" className="glass-card mt-4 p-4 text-sm text-danger-ink">{failed.length} post{failed.length > 1 ? "s" : ""} failed to publish. Open {failed.length > 1 ? "them" : "it"} to retry.</p>}
       {(posts.isLoading || accounts.isLoading) && <div className="skeleton mt-6 h-80" />}
-      {posts.isError && <p role="alert" className="glass-card mt-4 p-4 text-[#ff9aa0]">Posts could not load: {errText(posts.error)}</p>}
+      {posts.isError && <p role="alert" className="glass-card mt-4 p-4 text-danger-ink">Posts could not load: {errText(posts.error)}</p>}
       {posts.data && (
         <div className="mt-6 flex snap-x gap-3 overflow-x-auto pb-3">
           {COLUMNS.map(([st, label]) => {
@@ -196,7 +196,7 @@ export function Social() {
                     </li>
                   );
                 })}</ul>
-                {!col.length && <p className="rounded-xl border border-dashed border-[#1f1f1f] p-3 text-xs text-ink-faint">Nothing here</p>}
+                {!col.length && <p className="rounded-xl border border-dashed border-line p-3 text-xs text-ink-faint">Nothing here</p>}
               </section>
             );
           })}

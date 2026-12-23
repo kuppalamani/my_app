@@ -5,7 +5,7 @@ export function ProgressRing({ pct, size = 64, label }: { pct: number; size?: nu
   const p = Math.max(0, Math.min(100, Math.round(pct)));
   return (
     <svg role="img" aria-label={`${label}: ${p}% complete`} width={size} height={size} viewBox="0 0 36 36" className="shrink-0">
-      <circle cx="18" cy="18" r="15.9" fill="none" stroke="#1f1f1f" strokeWidth="3.4" />
+      <circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--color-line)" strokeWidth="3.4" />
       {p > 0 && <circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--color-signal)" strokeWidth="3.4" strokeDasharray={`${p} 100`}
         strokeLinecap="round" transform="rotate(-90 18 18)" className="transition-[stroke-dasharray] duration-500" />}
       <text x="18" y="21" textAnchor="middle" fontFamily="Poppins, sans-serif" fontWeight={700} fontSize={p === 100 ? 8 : 9} fill="var(--color-ink)">{p}</text>
@@ -32,7 +32,7 @@ export function WeekBars({ stats, targetMinutes }: { stats: LearningStats; targe
           return (
             <div key={d.date} className="flex h-full flex-1 flex-col items-center justify-end gap-1.5">
               <span className={`text-[11px] ${d.minutes ? "text-ink-muted" : "text-transparent"}`}>{d.minutes || 0}</span>
-              <div className={`w-full max-w-7 rounded-t-md rounded-b-sm ${today ? "bg-signal" : d.future ? "border border-dashed border-white/15" : "bg-[#3a3a3a]"}`} style={{ height: h }} />
+              <div className={`w-full max-w-7 rounded-t-md rounded-b-sm ${today ? "bg-signal" : d.future ? "border border-dashed border-line-strong" : "bg-line-hover"}`} style={{ height: h }} />
               <span className={`text-xs ${today ? "font-semibold text-ink" : "text-ink-faint"}`}>{d.label}</span>
             </div>
           );
@@ -42,7 +42,7 @@ export function WeekBars({ stats, targetMinutes }: { stats: LearningStats; targe
   );
 }
 
-const SHADES = ["#1a1a1a", "#5c1a17", "#a32a25", "#f04a44"];
+const SHADES = ["var(--heat-0)", "var(--heat-1)", "var(--heat-2)", "var(--heat-3)"];
 
 /** Ten weeks of activity, one column per week, Monday at the top. */
 export function StreakHeatmap({ stats }: { stats: LearningStats }) {
@@ -59,7 +59,7 @@ export function StreakHeatmap({ stats }: { stats: LearningStats }) {
           <div key={i} className="flex flex-1 flex-col gap-1">
             {w.map((c) => (
               <span key={c.date} title={c.level < 0 ? undefined : `${c.date}: ${c.minutes} min`}
-                className="aspect-square w-full rounded-[3px]" style={{ background: c.level < 0 ? "transparent" : SHADES[c.level], outline: c.date === stats.today ? "1px solid #f2f2f2" : undefined }} />
+                className="aspect-square w-full rounded-[3px]" style={{ background: c.level < 0 ? "transparent" : SHADES[c.level], outline: c.date === stats.today ? "1px solid var(--color-ink)" : undefined }} />
             ))}
           </div>
         ))}

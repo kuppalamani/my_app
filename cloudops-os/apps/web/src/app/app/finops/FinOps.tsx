@@ -24,7 +24,7 @@ function Change({ f, invert = true }: { f: number | null; invert?: boolean }) {
   const up = f > 0;
   // For costs, up is bad (red) and down is good.
   const bad = invert ? up : !up;
-  return <span className={bad ? "text-[#ff8a85]" : "text-ok"}>{up ? "▲" : "▼"} {pct(Math.abs(f))}</span>;
+  return <span className={bad ? "text-danger-ink" : "text-ok"}>{up ? "▲" : "▼"} {pct(Math.abs(f))}</span>;
 }
 
 /** Daily cost this month as bars, with the same day last month as a small marker. */
@@ -39,24 +39,24 @@ function DailyChart({ s }: { s: CostSummary }) {
         <h2 id="dc-h" className="font-display text-lg font-semibold">Cost per day, {s.monthLabel}</h2>
         <p className="flex items-center gap-4 text-xs text-ink-muted">
           <span className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-sm bg-signal" />This month</span>
-          <span className="flex items-center gap-1.5"><i className="h-0.5 w-3 bg-[#8a8a8a]" />Same day last month</span>
+          <span className="flex items-center gap-1.5"><i className="h-0.5 w-3 bg-ink-faint" />Same day last month</span>
         </p>
       </div>
       <div className="relative mt-5">
         <div className="pointer-events-none absolute right-0 top-0 text-xs text-ink-faint">{money(max, s.currency)}</div>
         <div role="img" aria-label={`Daily cost: ${s.daily.map((d) => `${dayLabel(d.date)} ${money(d.total, s.currency)}`).join(", ")}`}
-          className="flex h-44 items-end gap-[3px] border-b border-[#2a2a2a] pt-5" onMouseLeave={() => setHover(null)}>
+          className="flex h-44 items-end gap-[3px] border-b border-line-strong pt-5" onMouseLeave={() => setHover(null)}>
           {days.map((d, i) => (
             <div key={i} className="relative flex h-full flex-1 items-end justify-center" onMouseEnter={() => setHover(i)} onFocus={() => setHover(i)} tabIndex={d ? 0 : -1}>
-              {d ? <div className={`w-full max-w-4 rounded-t-[4px] ${hover === i ? "bg-[#ff6f6a]" : "bg-signal"}`} style={{ height: `${Math.max(2, (d.total / max) * 100)}%` }} />
-                : <div className="w-full max-w-4 rounded-t-[4px] border border-dashed border-white/10" style={{ height: 6 }} />}
-              {d?.prev != null && <i className="absolute left-0 right-0 mx-auto h-0.5 max-w-4 bg-[#8a8a8a]" style={{ bottom: `${(d.prev / max) * 100}%` }} />}
+              {d ? <div className={`w-full max-w-4 rounded-t-[4px] ${hover === i ? "bg-violet" : "bg-signal"}`} style={{ height: `${Math.max(2, (d.total / max) * 100)}%` }} />
+                : <div className="w-full max-w-4 rounded-t-[4px] border border-dashed border-line" style={{ height: 6 }} />}
+              {d?.prev != null && <i className="absolute left-0 right-0 mx-auto h-0.5 max-w-4 bg-ink-faint" style={{ bottom: `${(d.prev / max) * 100}%` }} />}
             </div>
           ))}
         </div>
         <div className="mt-1.5 flex justify-between text-xs text-ink-faint"><span>1</span><span>{Math.ceil(s.daysInMonth / 2)}</span><span>{s.daysInMonth}</span></div>
         {h && (
-          <div role="status" className="pointer-events-none absolute -top-2 left-1/2 -translate-x-1/2 rounded-lg border border-[#2c2c2c] bg-[#0d0d0d] px-3 py-1.5 text-sm shadow">
+          <div role="status" className="pointer-events-none absolute -top-2 left-1/2 -translate-x-1/2 rounded-lg border border-line-strong bg-sunken px-3 py-1.5 text-sm shadow">
             <b>{dayLabel(h.date)}</b> · {money(h.total, s.currency)}{h.prev != null ? <span className="text-ink-muted"> · last month {money(h.prev, s.currency)}</span> : null}
           </div>
         )}
@@ -74,7 +74,7 @@ function Months({ s }: { s: CostSummary }) {
         {s.months.map((m, i) => (
           <li key={m.month} className="grid grid-cols-[3rem_minmax(0,1fr)_auto] items-center gap-3 text-sm">
             <span className={i === s.months.length - 1 ? "font-semibold" : "text-ink-muted"}>{monthShort(m.month)}</span>
-            <span className="h-3 overflow-hidden rounded-sm bg-[#151515]"><i className={`block h-full rounded-sm ${i === s.months.length - 1 ? "bg-signal" : "bg-[#5a5a5a]"}`} style={{ width: `${(m.total / max) * 100}%` }} /></span>
+            <span className="h-3 overflow-hidden rounded-sm bg-sunken"><i className={`block h-full rounded-sm ${i === s.months.length - 1 ? "bg-signal" : "bg-line-hover"}`} style={{ width: `${(m.total / max) * 100}%` }} /></span>
             <span className="tabular-nums">{money(m.total, s.currency)}{i === s.months.length - 1 ? <span className="text-ink-faint"> so far</span> : null}</span>
           </li>
         ))}
@@ -87,7 +87,7 @@ function Mini({ values, cur }: { values: number[]; cur: string }) {
   const max = Math.max(0.0001, ...values);
   return (
     <span className="flex h-6 items-end gap-[2px]" role="img" aria-label={`Last six months: ${values.map((v) => money(v, cur)).join(", ")}`}>
-      {values.map((v, i) => <i key={i} className={`w-1.5 rounded-t-[2px] ${i === values.length - 1 ? "bg-signal" : "bg-[#555]"}`} style={{ height: `${Math.max(8, (v / max) * 100)}%` }} />)}
+      {values.map((v, i) => <i key={i} className={`w-1.5 rounded-t-[2px] ${i === values.length - 1 ? "bg-signal" : "bg-line-hover"}`} style={{ height: `${Math.max(8, (v / max) * 100)}%` }} />)}
     </span>
   );
 }
@@ -97,13 +97,13 @@ function Services({ s }: { s: CostSummary }) {
   const rows = s.services.filter((r) => !q || r.service.toLowerCase().includes(q.toLowerCase()) || shortServiceName(r.service).toLowerCase().includes(q.toLowerCase()));
   const maxShare = Math.max(0.01, ...s.services.map((r) => r.share));
   const row = (r: ServiceRow) => (
-    <tr key={r.service} className="border-t border-[#1c1c1c]">
+    <tr key={r.service} className="border-t border-line">
       <td data-l="Service" className="py-3 pr-3"><span className="font-medium">{shortServiceName(r.service)}</span>{shortServiceName(r.service) !== r.service && <span className="block text-xs text-ink-faint">{r.service}</span>}</td>
       <td data-l="This month" className="py-3 pr-3 text-right tabular-nums font-semibold">{money(r.mtd, s.currency)}</td>
       <td data-l="Same days last month" className="py-3 pr-3 text-right tabular-nums text-ink-muted">{money(r.prevSamePeriod, s.currency)}</td>
       <td data-l="Change" className="py-3 pr-3 text-right"><Change f={r.change} /></td>
       <td data-l="Last month" className="py-3 pr-3 text-right tabular-nums text-ink-muted">{money(r.lastMonth, s.currency)}</td>
-      <td data-l="Share" className="py-3 pr-3"><span className="flex items-center gap-2"><span className="h-2 w-20 overflow-hidden rounded-sm bg-[#151515]"><i className="block h-full bg-signal" style={{ width: `${(r.share / maxShare) * 100}%` }} /></span><span className="w-9 text-right text-xs text-ink-muted">{pct(r.share)}</span></span></td>
+      <td data-l="Share" className="py-3 pr-3"><span className="flex items-center gap-2"><span className="h-2 w-20 overflow-hidden rounded-sm bg-sunken"><i className="block h-full bg-signal" style={{ width: `${(r.share / maxShare) * 100}%` }} /></span><span className="w-9 text-right text-xs text-ink-muted">{pct(r.share)}</span></span></td>
       <td data-l="6 months" className="py-3"><Mini values={r.months} cur={s.currency} /></td>
     </tr>
   );
@@ -156,9 +156,9 @@ function BudgetDialog({ open, onClose, data }: { open: boolean; onClose: () => v
       <form onSubmit={save} noValidate className="grid gap-4">
         <div><label htmlFor="bd-l" className="mb-1 block text-sm text-ink-muted">Monthly budget (USD)</label><input id="bd-l" className="field" inputMode="decimal" value={limit} onChange={(e) => setLimit(e.target.value)} /></div>
         <div><label htmlFor="bd-a" className="mb-1 block text-sm text-ink-muted">Warn me at (% of budget)</label><input id="bd-a" className="field" value={alerts} onChange={(e) => setAlerts(e.target.value)} /></div>
-        <label className="flex items-start gap-3 text-sm"><input type="checkbox" className="mt-1 h-4 w-4 accent-[#f04a44]" checked={auto} onChange={(e) => setAuto(e.target.checked)} />
+        <label className="flex items-start gap-3 text-sm"><input type="checkbox" className="mt-1 h-4 w-4 accent-signal" checked={auto} onChange={(e) => setAuto(e.target.checked)} />
           <span>Refresh automatically every morning<span className="block text-xs text-ink-faint">Each refresh makes three Cost Explorer requests, about $0.03. Daily refresh is roughly $0.90 a month; refreshing by hand now and then costs cents.</span></span></label>
-        {err && <p role="alert" className="text-sm text-[#ff9aa0]">{err}</p>}
+        {err && <p role="alert" className="text-sm text-danger-ink">{err}</p>}
         <div className="flex justify-end gap-2"><button type="button" className="btn btn-quiet" onClick={onClose}>Cancel</button><button className="btn btn-primary">Save</button></div>
       </form>
     </Dialog>
@@ -167,7 +167,7 @@ function BudgetDialog({ open, onClose, data }: { open: boolean; onClose: () => v
 
 function Connect() {
   return (
-    <section className="glass-card border-[#5c1a17] p-5" aria-labelledby="cn-h">
+    <section className="glass-card border-danger-line p-5" aria-labelledby="cn-h">
       <h2 id="cn-h" className="font-semibold">Showing sample data. Connect your AWS account to see your real costs.</h2>
       <ol className="mt-3 grid list-decimal gap-1.5 pl-5 text-sm text-ink-muted">
         <li>In AWS, open Cost Explorer once so AWS starts collecting cost data.</li>
@@ -213,7 +213,7 @@ export function FinOps() {
       </div>
       {!canRefresh && d?.connected && waitUntil > Date.now() && <p className="mt-2 text-xs text-ink-faint">Refresh is available again at {new Date(waitUntil).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })}. Cost Explorer charges per request.</p>}
 
-      {q.isError && <p role="alert" className="glass-card mt-4 p-4 text-[#ff9aa0]">Costs could not load: {errText(q.error)} <button className="ml-2 underline" onClick={() => q.refetch()}>Retry</button></p>}
+      {q.isError && <p role="alert" className="glass-card mt-4 p-4 text-danger-ink">Costs could not load: {errText(q.error)} <button className="ml-2 underline" onClick={() => q.refetch()}>Retry</button></p>}
       {q.isLoading && <div className="skeleton mt-6 h-72" />}
       {d && !d.connected && <div className="mt-5"><Connect /></div>}
       {d?.connected && !s && <p className="glass-card mt-6 p-8 text-center text-ink-muted">Connected. Press “Load my costs” to read your costs from AWS.</p>}
@@ -221,7 +221,7 @@ export function FinOps() {
       {s && (
         <>
           {s.spikes.length > 0 && (
-            <div role="alert" className="glass-card mt-5 border-[#5c1a17] p-4 text-sm">
+            <div role="alert" className="glass-card mt-5 border-danger-line p-4 text-sm">
               <p className="font-semibold text-signal">Cost spike {dayLabel(s.spikes[0]!.date)}</p>
               <ul className="mt-1 text-ink-muted">{s.spikes.map((x) => <li key={x.service}>{shortServiceName(x.service)}: {money(x.amount, s.currency)} against a usual {money(x.usual, s.currency)} a day.</li>)}</ul>
             </div>
@@ -236,7 +236,7 @@ export function FinOps() {
             <div className="glass-card p-5"><p className="text-sm text-ink-muted">Budget</p>
               {budget ? <>
                 <p className="mt-1 font-display text-3xl font-semibold tabular-nums">{pct(budget.usedPct)}</p>
-                <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#1a1a1a]"><i className={`block h-full rounded-full ${budget.usedPct >= 1 ? "bg-signal" : budget.usedPct >= 0.8 ? "bg-warn" : "bg-ok"}`} style={{ width: `${Math.min(100, budget.usedPct * 100)}%` }} /></div>
+                <div className="mt-2 h-2 overflow-hidden rounded-full bg-indigo"><i className={`block h-full rounded-full ${budget.usedPct >= 1 ? "bg-signal" : budget.usedPct >= 0.8 ? "bg-warn" : "bg-ok"}`} style={{ width: `${Math.min(100, budget.usedPct * 100)}%` }} /></div>
                 <p className="mt-1.5 text-sm text-ink-faint">of {money(budget.limit, s.currency)} · forecast {pct(budget.forecastPct)}</p>
               </> : <><p className="mt-2 text-sm text-ink-muted">No budget set.</p><button className="mt-2 text-sm text-signal underline" onClick={() => setBudgetOpen(true)}>Set a monthly budget</button></>}
             </div>

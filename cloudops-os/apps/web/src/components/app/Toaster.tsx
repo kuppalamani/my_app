@@ -20,7 +20,7 @@ export function Toaster({ children }: { children: React.ReactNode }) {
       <div className="fixed bottom-4 right-4 z-[80] grid w-[min(24rem,calc(100vw-2rem))] gap-2">
         {toasts.map((t) => (
           <div key={t.id} role={t.kind === "error" ? "alert" : "status"} className="glass-toast flex items-center justify-between gap-3 px-4 py-3 text-sm">
-            <span className={t.kind === "error" ? "text-[#ff9aa0]" : t.kind === "ok" ? "text-ok" : ""}>{t.text}</span>
+            <span className={t.kind === "error" ? "text-danger-ink" : t.kind === "ok" ? "text-ok" : ""}>{t.text}</span>
             {t.action && <button className="font-medium text-signal" onClick={() => { t.action!.run(); setToasts((x) => x.filter((y) => y.id !== t.id)); }}>{t.action.label}</button>}
           </div>
         ))}

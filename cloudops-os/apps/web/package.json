@@ -10,7 +10,9 @@
     "prebuild": "cd ../.. && npm run build -w packages/core"
   },
   "dependencies": {
+    "@cloudops/api": "0.1.0",
     "@cloudops/core": "0.1.0",
+    "@fontsource/instrument-serif": "^5.3.1",
     "@fontsource/inter": "^5.1.0",
     "@fontsource/poppins": "^5.1.0",
     "@hookform/resolvers": "^3.9.1",
@@ -27,8 +29,7 @@
     "recharts": "^3.1.0",
     "server-only": "^0.0.1",
     "three": "^0.171.0",
-    "zod": "^3.24.1",
-    "@cloudops/api": "0.1.0"
+    "zod": "^3.24.1"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.0.0",

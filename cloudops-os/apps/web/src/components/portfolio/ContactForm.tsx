@@ -51,19 +51,19 @@ export function ContactForm({ apiOrigin, siteKey }: { apiOrigin: string; siteKey
         <div key={f}>
           <label htmlFor={f} className="mb-1 block text-sm text-ink-muted">{f === "name" ? "Your name" : "Email"}</label>
           <input id={f} type={f === "email" ? "email" : "text"} autoComplete={f} className="field" aria-invalid={!!errors[f]} aria-describedby={`${f}-err`} {...register(f)} />
-          <p id={`${f}-err`} className="mt-1 text-sm text-[#ff9aa0]">{errors[f]?.message}</p>
+          <p id={`${f}-err`} className="mt-1 text-sm text-danger-ink">{errors[f]?.message}</p>
         </div>
       ))}
       <div>
         <label htmlFor="message" className="mb-1 block text-sm text-ink-muted">Message</label>
         <textarea id="message" rows={5} className="field" aria-invalid={!!errors.message} aria-describedby="message-err" {...register("message")} />
-        <p id="message-err" className="mt-1 text-sm text-[#ff9aa0]">{errors.message?.message}</p>
+        <p id="message-err" className="mt-1 text-sm text-danger-ink">{errors.message?.message}</p>
       </div>
       <div className="hidden" aria-hidden><label>Website<input tabIndex={-1} autoComplete="off" {...register("website")} /></label></div>
       <div ref={box} />
       <div className="flex items-center gap-4">
         <button type="submit" className="btn btn-primary" disabled={isSubmitting || !token}>{isSubmitting ? "Sending…" : "Send message"}</button>
-        {status && <p role="status" className={status.kind === "ok" ? "text-ok" : "text-[#ff9aa0]"}>{status.text}</p>}
+        {status && <p role="status" className={status.kind === "ok" ? "text-ok" : "text-danger-ink"}>{status.text}</p>}
       </div>
     </form>
   );

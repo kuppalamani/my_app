@@ -13,5 +13,4 @@ export const MODULES: ModuleDef[] = [
   { href: "/app/social", label: "Social studio", group: "Create", phase: 4, built: true, summary: "Drafts, approvals, scheduling and publishing." },
   { href: "/app/notifications", label: "WhatsApp alerts", group: "Operate", phase: 5, built: true, summary: "Daily shift and plan messages, reminders and delivery history." },
   { href: "/app/finops", label: "FinOps", group: "Operate", phase: 6, built: true, summary: "Cost trends, budgets, anomalies and savings." },
-  { href: "/app/preview", label: "Preview as recruiter", group: "Operate", phase: 3, built: true, summary: "See exactly what the public portfolio shows." },
 ];

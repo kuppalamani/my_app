@@ -33,7 +33,7 @@ const toRecord = (f: Form) => {
   };
 };
 const urlOk = (u: string) => !u || /^https:\/\/\S+\.\S+/.test(u);
-const SEV = { block: "text-[#ff9aa0]", warn: "text-warn" } as const;
+const SEV = { block: "text-danger-ink", warn: "text-warn" } as const;
 
 function Findings({ findings }: { findings: ScanFinding[] }) {
   if (!findings.length) return <p className="text-sm text-ok">Nothing sensitive found.</p>;
@@ -72,9 +72,9 @@ function Milestones({ projectId }: { projectId: string }) {
       {items.length === 0 ? <p className="mt-2 text-sm text-ink-muted">No milestones yet.</p> : (
         <ul className="mt-3 grid gap-2">{items.map((m) => (
           <li key={m.id} className="flex items-center gap-3">
-            <input type="checkbox" className="h-4 w-4 shrink-0 accent-[#f04a44]" checked={m.status === "done"} onChange={() => toggle(m)} aria-label={`Mark ${m.title} done`} />
+            <input type="checkbox" className="h-4 w-4 shrink-0 accent-signal" checked={m.status === "done"} onChange={() => toggle(m)} aria-label={`Mark ${m.title} done`} />
             <span className={`min-w-0 flex-1 text-sm ${m.status === "done" ? "text-ink-faint line-through" : ""}`}>{m.title}{m.dueDate && <span className="ml-2 text-xs text-ink-muted">{m.dueDate}</span>}</span>
-            <button className="text-xs text-ink-muted hover:text-[#ff9aa0]" onClick={() => remove(m)} aria-label={`Remove ${m.title}`}>Remove</button>
+            <button className="text-xs text-ink-muted hover:text-danger-ink" onClick={() => remove(m)} aria-label={`Remove ${m.title}`}>Remove</button>
           </li>))}</ul>
       )}
       <form onSubmit={add} className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] gap-2">
@@ -163,7 +163,7 @@ export function ProjectEditor({ id }: { id: string }) {
   }, [dirty]);
 
   if (project.isError) return (
-    <div className="glass-card p-6"><p role="alert" className="text-[#ff9aa0]">This project could not load: {errText(project.error)}</p><Link href="/app/projects" className="btn btn-quiet mt-4">Back to projects</Link></div>
+    <div className="glass-card p-6"><p role="alert" className="text-danger-ink">This project could not load: {errText(project.error)}</p><Link href="/app/projects" className="btn btn-quiet mt-4">Back to projects</Link></div>
   );
   if (!f || !rec || !project.data) return <div className="skeleton h-96" />;
   const p = project.data;
@@ -245,7 +245,7 @@ export function ProjectEditor({ id }: { id: string }) {
               <div>
                 <label htmlFor="pe-slug" className="mb-1 block text-sm text-ink-muted">Page address</label>
                 <div className="flex items-center gap-1"><span className="text-sm text-ink-faint">/projects/</span><input id="pe-slug" className="field" value={f.slug} onChange={(e) => { setSlugTouched(true); set("slug", e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-")); }} /></div>
-                {slugClash && <p className="mt-1 text-xs text-[#ff9aa0]">Another project uses this address.</p>}
+                {slugClash && <p className="mt-1 text-xs text-danger-ink">Another project uses this address.</p>}
                 {isPublic && rec.slug !== p.slug && <p className="mt-1 text-xs text-warn">Changing a published address breaks links you&apos;ve already shared.</p>}
               </div>
               <div><label htmlFor="pe-status" className="mb-1 block text-sm text-ink-muted">Status</label>
@@ -308,9 +308,9 @@ export function ProjectEditor({ id }: { id: string }) {
         </aside>
       </div>
 
-      <div className="sticky bottom-3 z-30 mt-6 flex flex-wrap items-center gap-3 rounded-xl border border-[#2c2c2c] bg-[#0e0e0e]/95 px-4 py-3 backdrop-blur" style={{ marginBottom: "env(safe-area-inset-bottom)" }}>
+      <div className="sticky bottom-3 z-30 mt-6 flex flex-wrap items-center gap-3 rounded-xl border border-line-strong bg-midnight/95 px-4 py-3 backdrop-blur" style={{ marginBottom: "env(safe-area-inset-bottom)" }}>
         <button className="btn btn-primary" disabled={busy || !dirty} onClick={save}>{busy ? "Saving…" : "Save"}</button>
-        {err ? <p role="alert" className="text-sm text-[#ff9aa0]">{err}</p> : <p className="text-sm text-ink-muted" aria-live="polite">{dirty ? "Unsaved changes" : "All changes saved"}</p>}
+        {err ? <p role="alert" className="text-sm text-danger-ink">{err}</p> : <p className="text-sm text-ink-muted" aria-live="polite">{dirty ? "Unsaved changes" : "All changes saved"}</p>}
       </div>
 
       <Dialog open={previewing} onClose={() => setPreviewing(false)} title="How recruiters will see it">
@@ -322,14 +322,14 @@ export function ProjectEditor({ id }: { id: string }) {
           {!readiness!.ready ? (
             <p className="text-sm text-warn">Add {readiness!.missing.map((k) => (k === "tagline" ? "a tagline" : CASE_STUDY_SECTIONS.find((s) => s.key === k)!.label)).join(", ")} first. Those make the case study readable.</p>
           ) : blocks.length ? (
-            <><p className="text-sm text-[#ff9aa0]">Remove these before publishing:</p><Findings findings={blocks} /></>
+            <><p className="text-sm text-danger-ink">Remove these before publishing:</p><Findings findings={blocks} /></>
           ) : (
             <>
               <p className="text-sm text-ink-muted">“{rec.title}” and its case study will be visible to anyone at /projects/{rec.slug}. Milestones stay private.</p>
               {findings.length > 0 && (
-                <div className="rounded-xl border border-[#5a4316] p-3">
+                <div className="rounded-xl border border-warn-line p-3">
                   <Findings findings={findings} />
-                  <label className="mt-3 flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1 h-4 w-4 accent-[#f04a44]" checked={ack} onChange={(e) => setAck(e.target.checked)} />I&apos;ve checked these and they&apos;re safe to show publicly.</label>
+                  <label className="mt-3 flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1 h-4 w-4 accent-signal" checked={ack} onChange={(e) => setAck(e.target.checked)} />I&apos;ve checked these and they&apos;re safe to show publicly.</label>
                 </div>
               )}
             </>

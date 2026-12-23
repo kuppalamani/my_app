@@ -37,12 +37,12 @@ function NewProject({ open, onClose, channelId, onCreated }: { open: boolean; on
         <div><label htmlFor="np-t" className="mb-1 block text-sm text-ink-muted">Working title</label><input id="np-t" className="field" value={title} onChange={(e) => setTitle(e.target.value)} /></div>
         <fieldset><legend className="mb-1 text-sm text-ink-muted">Characters</legend>
           {(chars.data ?? []).length ? <div className="flex flex-wrap gap-2">{(chars.data ?? []).map((c) => (
-            <label key={c.id} className="flex items-center gap-2 rounded-full border border-[#2c2c2c] px-3 py-1.5 text-sm"><input type="checkbox" className="accent-[#f04a44]" checked={picked.includes(c.id)} onChange={(e) => setPicked(e.target.checked ? [...picked, c.id] : picked.filter((x) => x !== c.id))} />{c.name}</label>
+            <label key={c.id} className="flex items-center gap-2 rounded-full border border-line-strong px-3 py-1.5 text-sm"><input type="checkbox" className="accent-signal" checked={picked.includes(c.id)} onChange={(e) => setPicked(e.target.checked ? [...picked, c.id] : picked.filter((x) => x !== c.id))} />{c.name}</label>
           ))}</div> : <p className="text-sm text-ink-faint">Add characters in the Characters tab first, or leave this empty.</p>}
         </fieldset>
         <div><label htmlFor="np-d" className="mb-1 block text-sm text-ink-muted">Due date</label><input id="np-d" type="date" className="field" value={due} onChange={(e) => setDue(e.target.value)} /></div>
-        <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1 h-4 w-4 accent-[#f04a44]" checked={kids} onChange={(e) => setKids(e.target.checked)} />Made for kids (adds the kids-content compliance review before approval)</label>
-        {err && <p role="alert" className="text-sm text-[#ff9aa0]">{err}</p>}
+        <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1 h-4 w-4 accent-signal" checked={kids} onChange={(e) => setKids(e.target.checked)} />Made for kids (adds the kids-content compliance review before approval)</label>
+        {err && <p role="alert" className="text-sm text-danger-ink">{err}</p>}
         <div className="flex justify-end gap-2"><button type="button" className="btn btn-quiet" onClick={onClose}>Cancel</button><button className="btn btn-primary">Create video</button></div>
       </form>
     </Dialog>
@@ -67,7 +67,7 @@ function StepCard({ step, onSaved }: { step: Rec; onSaved: () => void }) {
   };
   const compliance = step.stage === "compliance_review";
   return (
-    <section className={`glass-panel p-5 ${compliance ? "border-[#5c1a17]" : ""}`} aria-labelledby={`st-${step.id}`}>
+    <section className={`glass-panel p-5 ${compliance ? "border-danger-line" : ""}`} aria-labelledby={`st-${step.id}`}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div><h3 id={`st-${step.id}`} className="font-display text-xl font-semibold">{STAGE_LABEL[step.stage as Stage]}</h3>
           {compliance && <p className="mt-1 text-sm text-ink-muted">Every item must be ticked before this video can be approved, scheduled or published.</p>}</div>
@@ -85,14 +85,14 @@ function StepCard({ step, onSaved }: { step: Rec; onSaved: () => void }) {
       <div className="mt-4">
         <p className="text-sm text-ink-muted">Checklist {checklist.length ? `· ${checklist.filter((c) => c.done).length} of ${checklist.length}` : ""}</p>
         <ul className="mt-2 grid gap-1.5">{checklist.map((c, i) => (
-          <li key={i}><label className="flex items-start gap-3 text-sm"><input type="checkbox" className="mt-0.5 h-4 w-4 accent-[#f04a44]" checked={c.done} onChange={(e) => { const next = checklist.map((x, j) => (j === i ? { ...x, done: e.target.checked } : x)); setChecklist(next); void api.update("pipeline-steps", step, { checklist: next }).then(onSaved).catch((x) => setErr(errText(x))); }} /><span className={c.done ? "text-ink-faint line-through" : ""}>{c.label}</span></label></li>
+          <li key={i}><label className="flex items-start gap-3 text-sm"><input type="checkbox" className="mt-0.5 h-4 w-4 accent-signal" checked={c.done} onChange={(e) => { const next = checklist.map((x, j) => (j === i ? { ...x, done: e.target.checked } : x)); setChecklist(next); void api.update("pipeline-steps", step, { checklist: next }).then(onSaved).catch((x) => setErr(errText(x))); }} /><span className={c.done ? "text-ink-faint line-through" : ""}>{c.label}</span></label></li>
         ))}</ul>
         <form className="mt-2 flex gap-2" onSubmit={(e) => { e.preventDefault(); if (!newItem.trim()) return; const next = [...checklist, { label: newItem.trim(), done: false }]; setChecklist(next); setNewItem(""); void api.update("pipeline-steps", step, { checklist: next }).then(onSaved).catch((x) => setErr(errText(x))); }}>
           <label className="sr-only" htmlFor={`sn-${step.id}`}>New checklist item</label><input id={`sn-${step.id}`} className="field" placeholder="Add a checklist item" value={newItem} onChange={(e) => setNewItem(e.target.value)} /><button className="btn btn-quiet">Add</button>
         </form>
       </div>
       <div className="mt-4"><label htmlFor={`sno-${step.id}`} className="mb-1 block text-sm text-ink-muted">Notes</label><textarea id={`sno-${step.id}`} rows={3} className="field" value={notes} onChange={(e) => setNotes(e.target.value)} onBlur={() => save()} /></div>
-      {err && <p role="alert" className="mt-3 text-sm text-[#ff9aa0]">{err}</p>}
+      {err && <p role="alert" className="mt-3 text-sm text-danger-ink">{err}</p>}
       {step.status !== "done" && <button className="btn btn-accent mt-4" onClick={() => save({ status: "done" })}>Mark {STAGE_LABEL[step.stage as Stage].toLowerCase()} done</button>}
     </section>
   );
@@ -128,14 +128,14 @@ function ProjectView({ project, onBack }: { project: Rec; onBack: () => void }) 
         </div>
         {next && <button className="btn btn-primary" onClick={() => move(next)}>Move to {STAGE_LABEL[next as Stage]}</button>}
       </div>
-      {blocked && <p role="alert" className="glass-card mt-3 border-[#5c1a17] p-4 text-sm text-[#ff9aa0]">{blocked}</p>}
+      {blocked && <p role="alert" className="glass-card mt-3 border-danger-line p-4 text-sm text-danger-ink">{blocked}</p>}
       <ol className="mt-5 flex gap-1.5 overflow-x-auto pb-2" aria-label="Stages">{STAGES.map(([k, l], i) => {
         const s = byStage.get(k);
         const state = s?.status === "done" ? "done" : k === project.stage ? "current" : i < cur ? "past" : "todo";
         return (
           <li key={k} className="shrink-0">
             <button onClick={() => setViewing(k)} aria-current={k === project.stage ? "step" : undefined} title={l}
-              className={`flex h-10 min-w-10 items-center justify-center rounded-lg border px-2 text-xs ${viewing === k ? "border-ink" : "border-transparent"} ${state === "done" ? "bg-[#6b1f1b] text-white" : state === "current" ? "bg-[#d02c27] font-semibold text-white" : "bg-[#161616] text-ink-muted"} ${k === "compliance_review" ? "outline outline-1 outline-[#5c1a17]" : ""}`}>
+              className={`flex h-10 min-w-10 items-center justify-center rounded-lg border px-2 text-xs ${viewing === k ? "border-ink" : "border-transparent"} ${state === "done" ? "bg-[#5b2e86] text-white" : state === "current" ? "bg-accent-fill font-semibold text-white" : "bg-sunken text-ink-muted"} ${k === "compliance_review" ? "outline outline-1 outline-danger-line" : ""}`}>
               {i + 1}<span className="ml-1.5 hidden xl:inline">{l.split(" ")[0]}</span>
             </button>
           </li>
@@ -164,9 +164,9 @@ export function Production({ channelId }: { channelId: string }) {
       <ul className="mt-4 grid gap-3">{list.map((p) => {
         const i = stageIndex(p.stage);
         return (
-          <li key={p.id}><button className="glass-card grid w-full gap-3 p-5 text-left transition-colors hover:border-[#3a3a3a] sm:grid-cols-[minmax(0,1fr)_260px] sm:items-center" onClick={() => setOpenId(p.id)}>
+          <li key={p.id}><button className="glass-card grid w-full gap-3 p-5 text-left transition-colors hover:border-line-hover sm:grid-cols-[minmax(0,1fr)_260px] sm:items-center" onClick={() => setOpenId(p.id)}>
             <span><span className="block font-display text-lg font-semibold">{p.title}</span><span className="text-sm text-ink-muted">{STAGE_LABEL[p.stage as Stage]}{p.dueDate ? ` · due ${fmt(p.dueDate)}` : ""}</span></span>
-            <span><span className="flex h-2 gap-0.5">{STAGES.map(([k], j) => <i key={k} className={`flex-1 rounded-sm ${j < i ? "bg-[#6b1f1b]" : j === i ? "bg-[#f04a44]" : "bg-[#1f1f1f]"}`} />)}</span><span className="mt-1 block text-right text-xs text-ink-faint">Stage {i + 1} of {STAGES.length}</span></span>
+            <span><span className="flex h-2 gap-0.5">{STAGES.map(([k], j) => <i key={k} className={`flex-1 rounded-sm ${j < i ? "bg-[#5b2e86]" : j === i ? "bg-signal" : "bg-line"}`} />)}</span><span className="mt-1 block text-right text-xs text-ink-faint">Stage {i + 1} of {STAGES.length}</span></span>
           </button></li>
         );
       })}</ul>

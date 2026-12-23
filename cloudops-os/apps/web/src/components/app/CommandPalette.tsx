@@ -75,13 +75,13 @@ export function CommandPalette() {
           }}
           placeholder="Search records or type a command…" aria-label="Search or run a command"
           role="combobox" aria-expanded="true" aria-controls="cmd-list" aria-activedescendant={results[idx] ? `cmd-${idx}` : undefined}
-          className="w-full border-b border-white/10 bg-transparent px-5 py-4 text-lg outline-none"
+          className="w-full border-b border-line bg-transparent px-5 py-4 text-lg outline-none"
         />
         <ul id="cmd-list" role="listbox" className="max-h-[50vh] overflow-y-auto p-2">
           {results.length === 0 && <li className="px-3 py-6 text-center text-ink-muted">No matches. Try a module name, like “goals”.</li>}
           {results.map((c, i) => (
             <li key={c.id} id={`cmd-${i}`} role="option" aria-selected={i === idx} onMouseEnter={() => setIdx(i)} onClick={() => run(c)}
-              className={`flex cursor-pointer items-center justify-between rounded-lg px-3 py-2.5 ${i === idx ? "bg-white/8 text-ink" : "text-ink-muted"}`}>
+              className={`flex cursor-pointer items-center justify-between rounded-lg px-3 py-2.5 ${i === idx ? "bg-tint text-ink" : "text-ink-muted"}`}>
               <span className="truncate">{c.label}</span><span className="ml-4 shrink-0 text-xs text-ink-faint">{c.hint}</span>
             </li>
           ))}

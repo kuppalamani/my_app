@@ -33,6 +33,10 @@ const config: NextConfig = {
     cfg.resolve.extensionAlias = { ...(cfg.resolve.extensionAlias ?? {}), ".js": [".ts", ".tsx", ".js"], ".mjs": [".mts", ".mjs"] };
     return cfg;
   },
+  // The public portfolio is on GitHub Pages; old public case-study links go there too.
+  async redirects() {
+    return [{ source: "/projects/:path*", destination: process.env.PORTFOLIO_URL || "https://kuppalamani.github.io", permanent: false }];
+  },
   async headers() {
     return [{
       // Private files set their own stricter sandbox policy.

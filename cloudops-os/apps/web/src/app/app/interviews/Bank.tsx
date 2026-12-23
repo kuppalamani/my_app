@@ -56,7 +56,7 @@ export function QuestionDialog({ draft, rec, onClose }: { draft: Draft | null; r
         <div><label htmlFor="iq-e" className="mb-1 block text-sm text-ink-muted">Asked in</label>
           <select id="iq-e" className="field" value={f.experienceId} onChange={set("experienceId")}><option value="">Not from a specific interview</option>
             {(interviews.data ?? []).sort((a, b) => String(b.date).localeCompare(String(a.date))).map((i) => <option key={i.id} value={i.id}>{i.company} · {i.round} · {fmtDate(i.date)}</option>)}</select></div>
-        {err && <p role="alert" className="text-sm text-[#ff9aa0]">{err}</p>}
+        {err && <p role="alert" className="text-sm text-danger-ink">{err}</p>}
         <div className="flex flex-wrap justify-between gap-2">
           {rec ? (confirmDel ? <span className="flex items-center gap-2 text-sm">Delete this question? <button type="button" className="btn btn-danger" onClick={remove}>Delete</button><button type="button" className="btn btn-quiet" onClick={() => setConfirmDel(false)}>Keep</button></span>
             : <button type="button" className="btn btn-danger" onClick={() => setConfirmDel(true)}>Delete</button>) : <span />}
@@ -95,13 +95,13 @@ export function Bank() {
         <button className="btn btn-primary sm:ml-auto" onClick={() => setEditing({ d: blankQuestion(), rec: null })}>Add question</button>
       </div>
       {q.isLoading && <div className="skeleton mt-4 h-60" />}
-      {q.isError && <p role="alert" className="glass-card mt-4 p-4 text-[#ff9aa0]">Questions could not load: {errText(q.error)}</p>}
+      {q.isError && <p role="alert" className="glass-card mt-4 p-4 text-danger-ink">Questions could not load: {errText(q.error)}</p>}
       {q.data && items.length === 0 && <p className="glass-card mt-4 p-8 text-center text-ink-muted">{q.data.length ? "No questions match these filters." : "No questions yet. Add the ones you were asked, or want to be ready for."}</p>}
       <ul className="mt-4 grid gap-2">{items.map((x) => {
         const m = masteryOf(x), due = isDue(x, today);
         return (
           <li key={x.id}>
-            <button className="glass-card grid w-full gap-2 p-4 text-left transition-colors hover:border-[#3a3a3a] sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center" onClick={() => setEditing({ d: toDraft(x), rec: x })}>
+            <button className="glass-card grid w-full gap-2 p-4 text-left transition-colors hover:border-line-hover sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center" onClick={() => setEditing({ d: toDraft(x), rec: x })}>
               <span className="min-w-0">
                 <span className="block font-medium">{x.question}</span>
                 <span className="mt-1 block text-sm text-ink-muted">{CAT[x.category] ?? x.category} · difficulty {x.difficulty}/5{x.recommendedAnswer ? "" : " · no model answer yet"}</span>

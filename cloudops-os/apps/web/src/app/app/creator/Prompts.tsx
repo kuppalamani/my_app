@@ -44,7 +44,7 @@ export function Prompts() {
         {q.isLoading && <div className="skeleton mt-3 h-60" />}
         {groups.map(([c, l]) => (
           <div key={c} className="mt-4"><p className="px-2 text-xs text-ink-faint">{CAT[c]}</p>
-            <ul className="mt-1 grid gap-0.5">{l.map((x) => <li key={x.id}><button onClick={() => { setSel(x.id); setVals({}); }} className={`w-full rounded-lg px-2 py-1.5 text-left text-sm ${t?.id === x.id ? "bg-[#1a1a1a] font-semibold" : "text-ink-muted hover:bg-[#141414]"}`}>{x.title}</button></li>)}</ul>
+            <ul className="mt-1 grid gap-0.5">{l.map((x) => <li key={x.id}><button onClick={() => { setSel(x.id); setVals({}); }} className={`w-full rounded-lg px-2 py-1.5 text-left text-sm ${t?.id === x.id ? "bg-indigo font-semibold" : "text-ink-muted hover:bg-sunken"}`}>{x.title}</button></li>)}</ul>
           </div>
         ))}
       </aside>
@@ -62,7 +62,7 @@ export function Prompts() {
               {vars.length > 0 && <div className="mt-4 grid gap-3 sm:grid-cols-2">{vars.map((v) => (
                 <div key={v}><label htmlFor={`pv-${v}`} className="mb-1 block text-sm text-ink-muted">{human(v)}</label><input id={`pv-${v}`} className="field" value={vals[v] ?? ""} onChange={(e) => setVals({ ...vals, [v]: e.target.value })} /></div>
               ))}</div>}
-              <div className="mt-5"><p className="text-sm text-ink-muted">Ready to paste</p><p className="mt-2 whitespace-pre-wrap rounded-xl bg-[#141414] p-4 text-sm leading-relaxed">{filled}</p></div>
+              <div className="mt-5"><p className="text-sm text-ink-muted">Ready to paste</p><p className="mt-2 whitespace-pre-wrap rounded-xl bg-sunken p-4 text-sm leading-relaxed">{filled}</p></div>
               <button className="btn btn-accent mt-4" onClick={copy}>Copy prompt</button>
             </>
           )}

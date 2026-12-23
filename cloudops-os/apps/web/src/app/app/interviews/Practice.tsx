@@ -25,9 +25,9 @@ function MasteryByTopic({ qs, picked, toggle }: { qs: Rec[]; picked: Set<string>
         const on = picked.size === 0 || picked.has(c);
         return (
           <li key={c}>
-            <button onClick={() => toggle(c)} aria-pressed={picked.has(c)} className={`grid w-full grid-cols-[minmax(0,9rem)_minmax(0,1fr)_auto] items-center gap-3 rounded-lg px-2 py-1.5 text-left text-sm hover:bg-[#161616] ${on ? "" : "opacity-40"} ${picked.has(c) ? "bg-[#161616] ring-1 ring-[#5c1a17]" : ""}`}>
+            <button onClick={() => toggle(c)} aria-pressed={picked.has(c)} className={`grid w-full grid-cols-[minmax(0,9rem)_minmax(0,1fr)_auto] items-center gap-3 rounded-lg px-2 py-1.5 text-left text-sm hover:bg-sunken ${on ? "" : "opacity-40"} ${picked.has(c) ? "bg-sunken ring-1 ring-danger-line" : ""}`}>
               <span className="truncate">{CAT[c] ?? c}</span>
-              <span className="flex h-2.5 gap-0.5 overflow-hidden rounded-full bg-[#1a1a1a]">
+              <span className="flex h-2.5 gap-0.5 overflow-hidden rounded-full bg-indigo">
                 {levels.map((l) => { const n = inCat.filter((q) => masteryOf(q) === l).length; return n ? <i key={l} style={{ width: `${(n / inCat.length) * 100}%`, background: MASTERY_COL[l] }} /> : null; })}
               </span>
               <span className="tabular-nums text-ink-muted">{inCat.filter((q) => masteryOf(q) === "mastered").length}/{inCat.length}</span>
@@ -92,7 +92,7 @@ export function Practice() {
     return () => window.removeEventListener("keydown", onKey);
   }, [card, shown, grade]);
 
-  if (q.isError) return <p role="alert" className="glass-card p-4 text-[#ff9aa0]">Questions could not load: {errText(q.error)}</p>;
+  if (q.isError) return <p role="alert" className="glass-card p-4 text-danger-ink">Questions could not load: {errText(q.error)}</p>;
   if (q.isLoading) return <div className="skeleton h-80" />;
 
   if (deck && card) return (
@@ -101,7 +101,7 @@ export function Practice() {
         <span>Card {pos + 1} of {deck.length}</span>
         <button className="underline" onClick={() => setDeck(null)}>End session</button>
       </div>
-      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#1a1a1a]"><div className="h-full rounded-full bg-signal transition-[width]" style={{ width: `${(pos / deck.length) * 100}%` }} /></div>
+      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-indigo"><div className="h-full rounded-full bg-signal transition-[width]" style={{ width: `${(pos / deck.length) * 100}%` }} /></div>
       <article className="glass-panel mt-5 p-6 sm:p-8" aria-live="polite">
         <p className="text-sm text-ink-muted">{CAT[card.category] ?? card.category} · difficulty {card.difficulty}/5{masteryOf(card) !== "new" ? ` · ${MASTERY_LABEL[masteryOf(card)]}` : ""}</p>
         <h2 className="mt-3 font-display text-2xl font-semibold leading-snug sm:text-3xl">{card.question}</h2>
@@ -117,7 +117,7 @@ export function Practice() {
             <div>
               <p className="text-sm text-ink-muted">How well did you answer?</p>
               <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">{GRADES.map((g, i) => (
-                <button key={g} disabled={busy} onClick={() => grade(g)} className={`rounded-xl border px-3 py-3 text-left transition-colors hover:border-[#4a4a4a] ${g === "good" ? "border-[#5c1a17] bg-[#1a0d0c]" : "border-[#2c2c2c]"}`}>
+                <button key={g} disabled={busy} onClick={() => grade(g)} className={`rounded-xl border px-3 py-3 text-left transition-colors hover:border-line-hover ${g === "good" ? "border-danger-line bg-danger-bg" : "border-line-strong"}`}>
                   <span className="block font-medium">{GRADE_LABEL[g]} <span className="text-xs text-ink-faint">{i + 1}</span></span>
                   <span className="text-xs text-ink-muted">Again in {daysWord(nextInterval(card, g))}</span>
                 </button>
@@ -136,7 +136,7 @@ export function Practice() {
       <div className="glass-panel mx-auto max-w-2xl p-8 text-center">
         <h2 className="font-display text-3xl font-semibold">Session done</h2>
         <p className="mt-2 text-ink-muted">{done} answer{done === 1 ? "" : "s"} reviewed{nextDue ? `. Next questions are due on ${new Date(`${nextDue}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" })}.` : "."}</p>
-        <dl className="mx-auto mt-6 grid max-w-md grid-cols-4 gap-2">{GRADES.map((g) => <div key={g} className="rounded-lg bg-[#141414] p-3"><dt className="text-xs text-ink-muted">{GRADE_LABEL[g]}</dt><dd className="font-display text-2xl font-semibold">{tally[g]}</dd></div>)}</dl>
+        <dl className="mx-auto mt-6 grid max-w-md grid-cols-4 gap-2">{GRADES.map((g) => <div key={g} className="rounded-lg bg-sunken p-3"><dt className="text-xs text-ink-muted">{GRADE_LABEL[g]}</dt><dd className="font-display text-2xl font-semibold">{tally[g]}</dd></div>)}</dl>
         <div className="mt-6 flex justify-center gap-2"><button className="btn btn-quiet" onClick={() => setDeck(null)}>Back</button><button className="btn btn-primary" onClick={start} disabled={!count}>Practise again</button></div>
       </div>
     );
@@ -150,7 +150,7 @@ export function Practice() {
         <fieldset className="mt-5">
           <legend className="mb-2 text-sm text-ink-muted">Practise</legend>
           <div className="grid gap-2 sm:grid-cols-3">{([["due", "Due now", `${due.length} questions`], ["weak", "Weakest first", "Lowest scores, up to 15"], ["all", "Everything", `${pool.length} questions, shuffled`]] as const).map(([m, l, d]) => (
-            <button key={m} onClick={() => setMode(m)} aria-pressed={mode === m} className={`rounded-xl border p-3 text-left ${mode === m ? "border-ink bg-[#161616]" : "border-[#2c2c2c] hover:border-[#4a4a4a]"}`}>
+            <button key={m} onClick={() => setMode(m)} aria-pressed={mode === m} className={`rounded-xl border p-3 text-left ${mode === m ? "border-ink bg-sunken" : "border-line-strong hover:border-line-hover"}`}>
               <span className="block font-medium">{l}</span><span className="text-sm text-ink-muted">{d}</span>
             </button>
           ))}</div>
@@ -159,13 +159,13 @@ export function Practice() {
         <button className="btn btn-accent mt-4" disabled={!count} onClick={start}>{count ? `Start · ${count} card${count === 1 ? "" : "s"}` : "Nothing to practise"}</button>
         {!all.length && <p className="mt-4 text-sm text-ink-muted">Add questions in the question bank to start practising.</p>}
         <dl className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4">{(["mastered", "strong", "learning", "new"] as const).map((l) => (
-          <div key={l} className="rounded-lg bg-[#141414] p-3"><dt className="text-xs text-ink-muted">{MASTERY_LABEL[l]}</dt><dd className="font-display text-2xl font-semibold">{all.filter((x) => masteryOf(x) === l).length}</dd></div>
+          <div key={l} className="rounded-lg bg-sunken p-3"><dt className="text-xs text-ink-muted">{MASTERY_LABEL[l]}</dt><dd className="font-display text-2xl font-semibold">{all.filter((x) => masteryOf(x) === l).length}</dd></div>
         ))}</dl>
         {weakest.length > 0 && (
           <div className="mt-6">
             <h3 className="text-sm font-semibold">Weakest answers</h3>
             <ul className="mt-2 grid gap-1.5">{weakest.map((x) => (
-              <li key={x.id} className="flex items-baseline justify-between gap-3 border-b border-[#1a1a1a] pb-1.5 text-sm last:border-0">
+              <li key={x.id} className="flex items-baseline justify-between gap-3 border-b border-line pb-1.5 text-sm last:border-0">
                 <span className="min-w-0 truncate">{x.question}</span>
                 <span className="shrink-0 tabular-nums text-ink-muted">{Number(x.answerScore).toFixed(1)}/10{Number(x.lapses) ? ` · missed ${x.lapses}×` : ""}</span>
               </li>))}</ul>

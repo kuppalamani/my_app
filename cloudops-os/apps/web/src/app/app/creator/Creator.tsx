@@ -35,8 +35,8 @@ export function Creator() {
           <button className="btn btn-quiet" onClick={() => setAdding(true)}>New channel</button>
         </div>
       </div>
-      <div role="tablist" aria-label="Creator studio" className="mt-5 inline-flex flex-wrap rounded-xl border border-[#1f1f1f] p-1">
-        {TABS.map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => go(k)} className={`rounded-lg px-4 py-2 text-sm ${tab === k ? "bg-[#1a1a1a] font-semibold text-ink" : "text-ink-muted"}`}>{l}</button>)}
+      <div role="tablist" aria-label="Creator studio" className="mt-5 inline-flex flex-wrap rounded-xl border border-line p-1">
+        {TABS.map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => go(k)} className={`rounded-lg px-4 py-2 text-sm ${tab === k ? "bg-indigo font-semibold text-ink" : "text-ink-muted"}`}>{l}</button>)}
       </div>
       <div className="mt-5" role="tabpanel">
         {tab === "prompts" ? <Prompts />

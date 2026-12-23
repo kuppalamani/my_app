@@ -25,11 +25,11 @@ export function Interviews() {
     <div>
       <p className="text-sm text-ink-muted">{qs.data ? `${due} due today · ${mastered} of ${all.length} mastered${waiting ? ` · ${waiting} result${waiting > 1 ? "s" : ""} pending` : ""}` : "Loading…"}</p>
       <h1 className="text-4xl font-semibold">Interview vault</h1>
-      <div role="tablist" aria-label="Interview vault" className="mt-5 inline-flex rounded-xl border border-[#1f1f1f] p-1">
+      <div role="tablist" aria-label="Interview vault" className="mt-5 inline-flex rounded-xl border border-line p-1">
         {TABS.map(([k, l]) => (
           <button key={k} role="tab" aria-selected={tab === k} onClick={() => router.push(k === "practice" ? "/app/interviews" : `/app/interviews?tab=${k}`)}
-            className={`rounded-lg px-4 py-2 text-sm ${tab === k ? "bg-[#1a1a1a] font-semibold text-ink" : "text-ink-muted"}`}>
-            {l}{k === "practice" && due > 0 && <span className="ml-2 rounded-full bg-[#d02c27] px-1.5 text-[11px] font-semibold text-white">{due}</span>}
+            className={`rounded-lg px-4 py-2 text-sm ${tab === k ? "bg-indigo font-semibold text-ink" : "text-ink-muted"}`}>
+            {l}{k === "practice" && due > 0 && <span className="ml-2 rounded-full bg-accent-fill px-1.5 text-[11px] font-semibold text-white">{due}</span>}
           </button>
         ))}
       </div>

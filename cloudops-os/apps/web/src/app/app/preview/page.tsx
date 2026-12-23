@@ -23,9 +23,9 @@ export default async function Preview() {
     <div>
       <div className="glass-card mb-4 flex flex-wrap items-center justify-between gap-3 p-4">
         <p className="text-sm"><span className="font-medium text-signal">Recruiter preview.</span> <span className="text-ink-muted">This is exactly what public visitors receive from the API, live (no cache).</span></p>
-        {!res.ok && <p role="alert" className="text-sm text-[#ff9aa0]">Preview failed to load ({res.status}).</p>}
+        {!res.ok && <p role="alert" className="text-sm text-danger-ink">Preview failed to load ({res.status}).</p>}
       </div>
-      <div className="overflow-hidden rounded-[22px] border border-white/10">
+      <div className="overflow-hidden rounded-[22px] border border-line">
         <PortfolioView data={groupPortfolio(items, "api")} preview />
       </div>
     </div>

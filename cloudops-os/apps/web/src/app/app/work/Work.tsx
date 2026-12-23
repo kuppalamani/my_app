@@ -25,9 +25,9 @@ const monthOf = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString
 const techList = (s: string) => [...new Set(s.split(",").map((x) => x.trim()).filter(Boolean))].slice(0, 30);
 
 function VisBadge({ v }: { v?: string }) {
-  if (v === "public_sanitized") return <span className="rounded-full border border-[#5c1a17] px-2 py-0.5 text-xs text-signal">On portfolio · summary</span>;
-  if (v === "public") return <span className="rounded-full border border-[#5c1a17] px-2 py-0.5 text-xs text-signal">On portfolio</span>;
-  return <span className="rounded-full border border-[#2c2c2c] px-2 py-0.5 text-xs text-ink-muted">Private</span>;
+  if (v === "public_sanitized") return <span className="rounded-full border border-danger-line px-2 py-0.5 text-xs text-signal">On portfolio · summary</span>;
+  if (v === "public") return <span className="rounded-full border border-danger-line px-2 py-0.5 text-xs text-signal">On portfolio</span>;
+  return <span className="rounded-full border border-line-strong px-2 py-0.5 text-xs text-ink-muted">Private</span>;
 }
 
 function Field({ id, label, children, hint }: { id: string; label: string; children: React.ReactNode; hint?: string }) {
@@ -90,7 +90,7 @@ function WorkDialog({ open, rec, onClose }: { open: boolean; rec: Rec | null; on
           <Field id="w-pri" label="Priority"><select id="w-pri" className="field" value={f.priority} onChange={set("priority")}>{PRIORITIES.map((p) => <option key={p} value={p}>{p[0]!.toUpperCase() + p.slice(1)}</option>)}</select></Field>
         </div>
         <Field id="w-desc" label="What happened"><textarea id="w-desc" rows={3} className="field" value={f.description} onChange={set("description")} /></Field>
-        <details className="rounded-xl border border-[#1f1f1f] p-3" open={!!(f.rootCause || f.actionsTaken || f.resolution || f.impact)}>
+        <details className="rounded-xl border border-line p-3" open={!!(f.rootCause || f.actionsTaken || f.resolution || f.impact)}>
           <summary className="cursor-pointer text-sm text-ink-muted">Root cause, actions, resolution and impact</summary>
           <div className="mt-3 grid gap-3">
             <Field id="w-rc" label="Root cause"><textarea id="w-rc" rows={2} className="field" value={f.rootCause} onChange={set("rootCause")} /></Field>
@@ -101,7 +101,7 @@ function WorkDialog({ open, rec, onClose }: { open: boolean; rec: Rec | null; on
         </details>
         <Field id="w-tech" label="Tools and services" hint="Comma separated, for example: EC2, CloudWatch Logs Insights, Python"><input id="w-tech" className="field" value={f.technologies} onChange={set("technologies")} /></Field>
         <Field id="w-val" label="Result in one line" hint="Only this, the title, date, type and tools can ever appear on your portfolio."><input id="w-val" className="field" placeholder="For example, Sync restored within 40 minutes" value={f.achievementValue} onChange={set("achievementValue")} /></Field>
-        {err && <p role="alert" className="text-sm text-[#ff9aa0]">{err}</p>}
+        {err && <p role="alert" className="text-sm text-danger-ink">{err}</p>}
         <div className="flex justify-end gap-2">
           <button type="button" className="btn btn-quiet" onClick={onClose}>Cancel</button>
           <button className="btn btn-primary" disabled={busy}>{busy ? "Saving…" : rec ? "Save changes" : "Log work"}</button>
@@ -124,12 +124,12 @@ function WorkRow({ r, onEdit, onPublish, onPromote, onDelete }: { r: Rec; onEdit
             {(r.priority === "high" || r.priority === "critical") && <span className="text-warn"> · {r.priority}</span>}
           </p>
           {r.achievementValue && <p className="mt-1 text-sm">{r.achievementValue}</p>}
-          {r.technologies?.length > 0 && <p className="mt-2 flex flex-wrap gap-1.5">{r.technologies.map((t: string) => <span key={t} className="rounded-md bg-[#1a1a1a] px-2 py-0.5 text-xs text-ink-muted">{t}</span>)}</p>}
+          {r.technologies?.length > 0 && <p className="mt-2 flex flex-wrap gap-1.5">{r.technologies.map((t: string) => <span key={t} className="rounded-md bg-indigo px-2 py-0.5 text-xs text-ink-muted">{t}</span>)}</p>}
         </div>
         <VisBadge v={r.visibility} />
       </div>
       {open && (
-        <div className="mt-3 grid gap-3 border-t border-[#1f1f1f] pt-3 text-sm">
+        <div className="mt-3 grid gap-3 border-t border-line pt-3 text-sm">
           <p className="whitespace-pre-wrap text-ink-muted">{r.description}</p>
           {details.map(([k, v]) => <div key={k}><p className="text-xs text-ink-faint">{k}</p><p className="whitespace-pre-wrap">{v}</p></div>)}
           <div className="flex flex-wrap gap-2">
@@ -189,7 +189,7 @@ function WorkLog({ onPromote }: { onPromote: (r: Rec) => void }) {
         <button className="btn btn-primary sm:ml-auto" onClick={() => setEditing("new")}>Log work</button>
       </div>
 
-      {q.isError && <p role="alert" className="glass-card mt-4 p-4 text-[#ff9aa0]">Your work log could not load: {errText(q.error)} <button className="ml-2 underline" onClick={() => q.refetch()}>Retry</button></p>}
+      {q.isError && <p role="alert" className="glass-card mt-4 p-4 text-danger-ink">Your work log could not load: {errText(q.error)} <button className="ml-2 underline" onClick={() => q.refetch()}>Retry</button></p>}
       {q.isLoading && <div className="mt-4 grid gap-3">{[0, 1, 2].map((i) => <div key={i} className="skeleton h-20" />)}</div>}
       {q.data && items.length === 0 && (
         <div className="glass-card mt-4 p-8 text-center">
@@ -213,7 +213,7 @@ function WorkLog({ onPromote }: { onPromote: (r: Rec) => void }) {
         {publishing && (
           <div className="grid gap-4">
             <p className="text-sm text-ink-muted">Recruiters will see only this:</p>
-            <div className="rounded-xl border border-[#2c2c2c] p-4">
+            <div className="rounded-xl border border-line-strong p-4">
               <p className="font-medium">{publishing.title}</p>
               <p className="text-sm text-ink-muted">{fmtDate(publishing.date)} · {WORK_CATS[publishing.category]}</p>
               {publishing.achievementValue && <p className="mt-1 text-sm">{publishing.achievementValue}</p>}
@@ -283,7 +283,7 @@ function AchDialog({ draft, rec, onClose }: { draft: AchDraft | null; rec: Rec |
           <Field id="a-mv" label="Exact figure (private)"><input id="a-mv" className="field" placeholder="41.7% fewer" value={f.metricValue} onChange={set("metricValue")} /></Field>
         </div>
         <Field id="a-sv" label="What recruiters see" hint="A rounded or general version of the figure. Used when you publish as a summary."><input id="a-sv" className="field" placeholder="~40% fewer API calls" value={f.sanitizedValue} onChange={set("sanitizedValue")} /></Field>
-        {err && <p role="alert" className="text-sm text-[#ff9aa0]">{err}</p>}
+        {err && <p role="alert" className="text-sm text-danger-ink">{err}</p>}
         <div className="flex justify-end gap-2">
           <button type="button" className="btn btn-quiet" onClick={onClose}>Cancel</button>
           <button className="btn btn-primary" disabled={busy}>{busy ? "Saving…" : "Save"}</button>
@@ -310,7 +310,7 @@ function Achievements({ draft, setDraft }: { draft: { d: AchDraft; rec: Rec | nu
   return (
     <div>
       <div className="flex justify-end"><button className="btn btn-primary" onClick={() => setDraft({ d: blankAch(), rec: null })}>Add achievement</button></div>
-      {q.isError && <p role="alert" className="glass-card mt-4 p-4 text-[#ff9aa0]">Achievements could not load: {errText(q.error)}</p>}
+      {q.isError && <p role="alert" className="glass-card mt-4 p-4 text-danger-ink">Achievements could not load: {errText(q.error)}</p>}
       {q.isLoading && <div className="mt-4 grid gap-3 md:grid-cols-2">{[0, 1].map((i) => <div key={i} className="skeleton h-40" />)}</div>}
       {q.data && items.length === 0 && <div className="glass-card mt-4 p-8 text-center text-ink-muted">No achievements yet. Turn a work record into one, or add it directly.</div>}
       <ul className="mt-4 grid gap-3 md:grid-cols-2">{items.map((r) => (
@@ -322,7 +322,7 @@ function Achievements({ draft, setDraft }: { draft: { d: AchDraft; rec: Rec | nu
           <h3 className="mt-2 font-display text-lg font-semibold">{r.title}</h3>
           <p className="mt-1 text-sm text-ink-muted">{r.description}</p>
           {(r.metricValue || r.sanitizedValue) && (
-            <dl className="mt-3 grid gap-1 rounded-lg bg-[#141414] p-3 text-sm">
+            <dl className="mt-3 grid gap-1 rounded-lg bg-sunken p-3 text-sm">
               {r.metricValue && <div className="flex justify-between gap-3"><dt className="text-ink-muted">{r.metricLabel || "Figure"} (private)</dt><dd className="font-semibold">{r.metricValue}</dd></div>}
               {r.sanitizedValue && <div className="flex justify-between gap-3"><dt className="text-ink-muted">Recruiters see</dt><dd className="text-right font-semibold text-signal">{r.sanitizedValue}</dd></div>}
             </dl>
@@ -342,11 +342,11 @@ function Achievements({ draft, setDraft }: { draft: { d: AchDraft; rec: Rec | nu
         {publishing && (
           <div className="grid gap-3">
             <p className="text-sm text-ink-muted">Choose how much recruiters see.</p>
-            <button className="rounded-xl border border-[#2c2c2c] p-4 text-left hover:border-ink" onClick={() => { void setVisibility(publishing, "public_sanitized"); setPublishing(null); }}>
+            <button className="rounded-xl border border-line-strong p-4 text-left hover:border-ink" onClick={() => { void setVisibility(publishing, "public_sanitized"); setPublishing(null); }}>
               <span className="font-medium">Summary only (recommended)</span>
               <span className="mt-1 block text-sm text-ink-muted">Shows “{publishing.sanitizedValue || "no figure"}”. The exact figure{publishing.metricValue ? ` (${publishing.metricValue})` : ""} stays private.</span>
             </button>
-            <button className="rounded-xl border border-[#2c2c2c] p-4 text-left hover:border-ink" onClick={() => { void setVisibility(publishing, "public"); setPublishing(null); }}>
+            <button className="rounded-xl border border-line-strong p-4 text-left hover:border-ink" onClick={() => { void setVisibility(publishing, "public"); setPublishing(null); }}>
               <span className="font-medium">Everything</span>
               <span className="mt-1 block text-sm text-ink-muted">Also shows the exact figure. Only choose this if your employer allows it.</span>
             </button>
@@ -388,10 +388,10 @@ export function Work() {
     <div>
       <p className="text-sm text-ink-muted">{work.data ? `${thisMonth} logged this month · ${published} on your portfolio` : "Loading…"}</p>
       <h1 className="text-4xl font-semibold">My work</h1>
-      <div role="tablist" aria-label="My work" className="mt-5 inline-flex rounded-xl border border-[#1f1f1f] p-1">
+      <div role="tablist" aria-label="My work" className="mt-5 inline-flex rounded-xl border border-line p-1">
         {[["log", "Work log"], ["achievements", "Achievements"]].map(([k, l]) => (
           <button key={k} role="tab" aria-selected={tab === k} onClick={() => router.push(k === "log" ? "/app/work" : "/app/work?tab=achievements")}
-            className={`rounded-lg px-4 py-2 text-sm ${tab === k ? "bg-[#1a1a1a] font-semibold text-ink" : "text-ink-muted"}`}>
+            className={`rounded-lg px-4 py-2 text-sm ${tab === k ? "bg-indigo font-semibold text-ink" : "text-ink-muted"}`}>
             {l} <span className="text-ink-faint">{k === "log" ? work.data?.length ?? "" : ach.data?.length ?? ""}</span>
           </button>
         ))}

@@ -37,7 +37,7 @@ export default async function CaseStudy({ params }: { params: Promise<{ slug: st
       </header>
       <article className="glass-panel mt-10 p-6 sm:p-10">
         {SECTIONS.filter(([k]) => cs[k]).map(([k, label]) => (
-          <section key={k} className="grid gap-2 border-b border-white/5 py-6 first:pt-0 last:border-0 last:pb-0 md:grid-cols-[12rem_1fr] md:gap-8">
+          <section key={k} className="grid gap-2 border-b border-line py-6 first:pt-0 last:border-0 last:pb-0 md:grid-cols-[12rem_1fr] md:gap-8">
             <h2 className="text-lg font-semibold text-violet">{label}</h2>
             <p className="max-w-[65ch] text-ink-muted">{cs[k]}</p>
           </section>

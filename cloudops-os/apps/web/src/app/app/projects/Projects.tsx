@@ -43,7 +43,7 @@ function NewProject({ open, onClose, taken }: { open: boolean; onClose: () => vo
           <input id="np-title" className="field" placeholder="For example, Daily error summary automation" value={title} onChange={(e) => setTitle(e.target.value)} />
           {title.trim() && <p className="mt-1 text-xs text-ink-faint">Its page will be at /projects/{slug}. You can change this before publishing.</p>}
         </div>
-        {err && <p role="alert" className="text-sm text-[#ff9aa0]">{err}</p>}
+        {err && <p role="alert" className="text-sm text-danger-ink">{err}</p>}
         <div className="flex justify-end gap-2">
           <button type="button" className="btn btn-quiet" onClick={close}>Cancel</button>
           <button className="btn btn-primary" disabled={busy}>{busy ? "Creating…" : "Create and edit"}</button>
@@ -89,13 +89,13 @@ function ProjectList() {
           <h1 className="text-4xl font-semibold">Projects</h1>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <label className="flex items-center gap-2 text-sm text-ink-muted"><input type="checkbox" className="h-4 w-4 accent-[#f04a44]" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} />Show archived</label>
+          <label className="flex items-center gap-2 text-sm text-ink-muted"><input type="checkbox" className="h-4 w-4 accent-signal" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} />Show archived</label>
           <button className="btn btn-primary" onClick={() => setCreating(true)}>New project</button>
         </div>
       </div>
       <p className="mt-2 max-w-[65ch] text-ink-muted">Published projects appear on your portfolio in this order, each with its own case study page.</p>
 
-      {projects.isError && <p role="alert" className="glass-card mt-4 p-4 text-[#ff9aa0]">Projects could not load: {errText(projects.error)} <button className="ml-2 underline" onClick={() => projects.refetch()}>Retry</button></p>}
+      {projects.isError && <p role="alert" className="glass-card mt-4 p-4 text-danger-ink">Projects could not load: {errText(projects.error)} <button className="ml-2 underline" onClick={() => projects.refetch()}>Retry</button></p>}
       {projects.isLoading && <div className="mt-6 grid gap-3">{[0, 1, 2].map((i) => <div key={i} className="skeleton h-32" />)}</div>}
       {projects.data && list.length === 0 && (
         <div className="glass-card mt-6 p-8 text-center">
@@ -112,17 +112,17 @@ function ProjectList() {
           <li key={p.id} className={`glass-card grid gap-4 p-5 sm:grid-cols-[minmax(0,1fr)_auto] ${p.archived ? "opacity-60" : ""}`}>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2 text-xs">
-                <span className="rounded-full border border-[#2c2c2c] px-2 py-0.5 text-ink-muted">{STATUS_LABEL[p.status] ?? p.status}</span>
+                <span className="rounded-full border border-line-strong px-2 py-0.5 text-ink-muted">{STATUS_LABEL[p.status] ?? p.status}</span>
                 {p.visibility === "public"
-                  ? <span className="rounded-full border border-[#5c1a17] px-2 py-0.5 text-signal">On portfolio</span>
-                  : <span className="rounded-full border border-[#2c2c2c] px-2 py-0.5 text-ink-muted">Private</span>}
+                  ? <span className="rounded-full border border-danger-line px-2 py-0.5 text-signal">On portfolio</span>
+                  : <span className="rounded-full border border-line-strong px-2 py-0.5 text-ink-muted">Private</span>}
                 {p.archived && <span className="text-ink-faint">Archived</span>}
               </div>
               <Link href={`/app/projects?id=${p.id}`} className="mt-2 block font-display text-xl font-semibold hover:text-signal">{p.title}</Link>
               <p className="mt-1 text-sm text-ink-muted">{p.tagline || <span className="text-warn">No tagline yet</span>}</p>
               <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
                 <span className="flex items-center gap-2">
-                  <span className="h-1.5 w-24 overflow-hidden rounded-full bg-[#1a1a1a]"><span className="block h-full rounded-full bg-signal" style={{ width: `${(r.filled / r.total) * 100}%` }} /></span>
+                  <span className="h-1.5 w-24 overflow-hidden rounded-full bg-indigo"><span className="block h-full rounded-full bg-signal" style={{ width: `${(r.filled / r.total) * 100}%` }} /></span>
                   <span className="text-ink-muted">Case study {r.filled} of {r.total}</span>
                 </span>
                 {m.length > 0 && <span className="text-ink-muted">Milestones {done} of {m.length}</span>}

@@ -1,38 +1,114 @@
 @import "tailwindcss";
 
 /* ------------------------------------------------------------------ */
-/* Design tokens                                                       */
+/* Design tokens: glass, purple and pink                               */
+/* Dark values here; :root[data-theme="light"] swaps them.             */
 /* ------------------------------------------------------------------ */
 @theme {
-  /* Black and red: matches the public portfolio and the approved previews. */
-  --color-abyss: #050505;      /* Layer 0 base */
-  --color-midnight: #0e0e0e;   /* panels */
-  --color-indigo: #1a1a1a;     /* raised surfaces, hover */
-  --color-signal: #f04a44;     /* the one accent: active states, progress, focus; 5.3:1 on panels */
-  --color-violet: #ff7a75;     /* light red for small accent text, 7.6:1 on abyss */
-  --color-ok: #34d399;         /* success only */
-  --color-warn: #f5b544;       /* warnings only */
-  --color-critical: #f0525b;   /* critical alerts only */
-  --color-ink: #f2f2f2;        /* primary text, 18.6:1 on abyss */
-  --color-ink-muted: #a6a6a6;  /* secondary text, 8.5:1 on abyss, 7.8:1 on panels */
-  --color-ink-faint: #8a8a8a;  /* tertiary text, 6.0:1 on abyss, 5.5:1 on panels */
+  --color-abyss: #160f1c;                       /* ground under the backdrop */
+  --color-midnight: rgb(255 255 255 / 0.06);    /* tiles and cards on the glass */
+  --color-solid: #241830;                       /* opaque surfaces: dialogs, menus, toasts */
+  --color-indigo: rgb(255 255 255 / 0.1);       /* raised, hover */
+  --color-sunken: rgb(0 0 0 / 0.18);            /* insets inside tiles */
+  --color-line: rgb(255 255 255 / 0.09);
+  --color-line-strong: rgb(255 255 255 / 0.16);
+  --color-line-hover: rgb(255 255 255 / 0.32);
+  --color-tint: rgb(255 255 255 / 0.06);
+  --color-tint-strong: rgb(255 255 255 / 0.12);
+  --color-signal: #d0a6fd;                      /* purple accent for text, bars, focus */
+  --color-accent-fill: #9333ea;                 /* purple behind white text */
+  --color-violet: #f9a8d4;                      /* pink, small highlights */
+  --color-pink: #ec4899;
+  --color-ok: #22d3ee;                          /* cyan "on" / success */
+  --color-ok-bg: rgb(34 211 238 / 0.14);
+  --color-ok-ink: #cffafe;
+  --color-warn: #fbbf24;
+  --color-warn-bg: rgb(251 191 36 / 0.12);
+  --color-warn-line: rgb(251 191 36 / 0.35);
+  --color-critical: #f87171;
+  --color-danger-ink: #fca5a5;                  /* errors stay red */
+  --color-danger-bg: rgb(239 68 68 / 0.12);
+  --color-danger-line: rgb(239 68 68 / 0.35);
+  --color-ink: #ffffff;
+  --color-ink-muted: #d8cbe4;
+  --color-ink-faint: #b9aac8;
+  --color-on-ink: #1d1326;
+  --color-chrome: rgb(30 18 40 / 0.72);         /* rail and dock: dark glass in both themes */
 
   --font-display: "Poppins", "Segoe UI", system-ui, sans-serif;
   --font-sans: "Inter", "Segoe UI", system-ui, sans-serif;
 
-  --radius-chrome: 14px;   /* nav, sidebars */
-  --radius-panel: 18px;    /* primary content */
-  --radius-card: 14px;     /* secondary cards */
-  --radius-control: 12px;  /* inputs, buttons */
+  --radius-chrome: 30px;
+  --radius-panel: 26px;
+  --radius-card: 22px;
+  --radius-control: 14px;
 }
 
-/* z-index ladder: one place, one meaning */
 :root {
-  --z-scene: 0;       /* Layer 0–1 */
-  --z-content: 10;    /* Layer 2–3 */
-  --z-chrome: 40;     /* sticky nav */
-  --z-overlay: 60;    /* Layer 4: drawers, modals, palette */
-  --z-toast: 80;      /* Layer 5 */
+  --mastery-0: rgb(255 255 255 / 0.14); --mastery-1: #6b3a9a; --mastery-2: #a855f7; --mastery-3: #ec4899;
+  --heat-0: rgb(255 255 255 / 0.08); --heat-1: #5b2e86; --heat-2: #a855f7; --heat-3: #ec4899;
+  --shadow-card: none;
+  --shadow-lift: 0 18px 40px rgb(0 0 0 / 0.35);
+  --glass: rgb(46 28 58 / 0.55);
+  --glass-line: rgb(255 255 255 / 0.09);
+  --backdrop:
+    radial-gradient(40% 50% at 8% 55%, #6b2a5e 0%, transparent 70%),
+    radial-gradient(35% 45% at 95% 45%, #4a2a7a 0%, transparent 70%),
+    radial-gradient(60% 40% at 50% 110%, #8a3a62 0%, transparent 70%),
+    radial-gradient(50% 35% at 50% -5%, #9a6a8e 0%, transparent 70%),
+    linear-gradient(180deg, #2e1d36, #160f1c);
+}
+
+/* Light: frosted white glass over a soft lavender and pink backdrop. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --color-abyss: #f4eefa;
+  --color-midnight: rgb(255 255 255 / 0.72);
+  --color-solid: #ffffff;
+  --color-indigo: rgb(255 255 255 / 0.92);
+  --color-sunken: rgb(88 50 130 / 0.06);
+  --color-line: rgb(70 40 100 / 0.1);
+  --color-line-strong: rgb(70 40 100 / 0.18);
+  --color-line-hover: rgb(70 40 100 / 0.34);
+  --color-tint: rgb(70 40 100 / 0.05);
+  --color-tint-strong: rgb(70 40 100 / 0.1);
+  --color-signal: #8b2fd6;                      /* 5.6:1 on the light glass */
+  --color-violet: #be185d;
+  --color-pink: #db2777;
+  --color-ok: #0e7490;
+  --color-ok-bg: #e0f7fb;
+  --color-ok-ink: #155e75;
+  --color-warn: #8a5600;
+  --color-warn-bg: #fbf3e2;
+  --color-warn-line: #e8d3a6;
+  --color-critical: #c42730;
+  --color-danger-ink: #b91c1c;
+  --color-danger-bg: #fdecec;
+  --color-danger-line: #f5c2c2;
+  --color-ink: #1d1326;
+  --color-ink-muted: #574a64;
+  --color-ink-faint: #6a5b78;
+  --color-on-ink: #ffffff;
+  --mastery-0: rgb(70 40 100 / 0.12); --mastery-1: #e9d5ff; --mastery-2: #c084fc; --mastery-3: #db2777;
+  --heat-0: rgb(70 40 100 / 0.07); --heat-1: #e9d5ff; --heat-2: #c084fc; --heat-3: #9333ea;
+  --shadow-card: 0 1px 2px rgb(60 30 90 / 0.05);
+  --shadow-lift: 0 18px 40px rgb(60 30 90 / 0.14);
+  --glass: rgb(255 255 255 / 0.5);
+  --glass-line: rgb(255 255 255 / 0.7);
+  --backdrop:
+    radial-gradient(40% 50% at 8% 55%, #e9d5ff 0%, transparent 70%),
+    radial-gradient(35% 45% at 95% 45%, #fbcfe8 0%, transparent 70%),
+    radial-gradient(60% 40% at 50% 110%, #ddd6fe 0%, transparent 70%),
+    radial-gradient(50% 35% at 50% -5%, #fce7f3 0%, transparent 70%),
+    linear-gradient(180deg, #f7f1fc, #efe6f8);
+}
+
+:root {
+  --z-scene: 0;
+  --z-content: 10;
+  --z-chrome: 40;
+  --z-overlay: 60;
+  --z-toast: 80;
   color-scheme: dark;
 }
 
@@ -43,88 +119,92 @@ p { text-wrap: pretty; }
 
 :focus-visible { outline: 2px solid var(--color-signal); outline-offset: 3px; border-radius: 6px; }
 
-/* ------------------------------------------------------------------ */
-/* Layer 0 — background                                                */
-/* ------------------------------------------------------------------ */
+/* Backdrop: soft blurred colour fields behind the glass (drawn, no photo). */
 .layer-bg {
-  position: fixed; inset: 0; z-index: var(--z-scene); pointer-events: none;
-  background: radial-gradient(70rem 40rem at 50% -10%, #141414, transparent 70%), var(--color-abyss);
+  position: fixed; inset: -60px; z-index: var(--z-scene); pointer-events: none;
+  background: var(--backdrop); filter: blur(30px);
 }
-.layer-bg::after {
-  content: ""; position: absolute; inset: 0; opacity: 0.5;
-  background-image:
-    linear-gradient(to right, rgb(255 255 255 / 0.025) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(255 255 255 / 0.025) 1px, transparent 1px);
-  background-size: 48px 48px;
-  mask-image: radial-gradient(ellipse at 50% 20%, black 15%, transparent 70%);
-}
-@keyframes drift { to { background-position: 100% 100%; } }
 
-/* ------------------------------------------------------------------ */
-/* Glass types — Layer 2–5                                             */
-/* Each has a solid fallback when backdrop-filter is unsupported.      */
-/* ------------------------------------------------------------------ */
 @layer components {
-  .glass-nav {
-    background: rgb(10 10 10 / 0.94);
-    border: 1px solid #1f1f1f;
-    border-radius: var(--radius-chrome);
+  /* The main glass window and the rail and dock that float beside it. */
+  .glass-window {
+    background: var(--glass);
+    border: 1px solid var(--glass-line);
+    border-radius: 34px;
+    box-shadow: 0 40px 80px -30px rgb(20 0 40 / 0.45);
   }
-  .glass-panel {
-    position: relative;
-    background: #0e0e0e;
-    border: 1px solid #1f1f1f;
-    border-radius: var(--radius-panel);
+  .chrome { background: var(--color-chrome); border: 1px solid rgb(255 255 255 / 0.1); color: #ffffff; }
+  @supports (backdrop-filter: blur(1px)) {
+    .glass-window { backdrop-filter: blur(28px) saturate(140%); -webkit-backdrop-filter: blur(28px) saturate(140%); }
+    .chrome { backdrop-filter: blur(22px) saturate(140%); -webkit-backdrop-filter: blur(22px) saturate(140%); }
   }
-  .glass-card {
-    background: #0e0e0e;
-    border: 1px solid #1f1f1f;
-    border-radius: var(--radius-card);
+  @supports not (backdrop-filter: blur(1px)) {
+    .glass-window { background: #2a1c35; }
+    :root[data-theme="light"] .glass-window { background: #fbf8fd; }
+    .chrome { background: #1e1228; }
   }
+
+  .glass-nav, .glass-panel, .glass-card {
+    background: var(--color-midnight);
+    border: 1px solid var(--color-line);
+    box-shadow: var(--shadow-card);
+  }
+  .glass-nav { border-radius: 18px; }
+  .glass-panel { position: relative; border-radius: var(--radius-panel); }
+  .glass-card { border-radius: var(--radius-card); }
   .glass-hero {
-    background: linear-gradient(90deg, rgb(20 20 20 / 0.6), transparent 85%);
+    background: linear-gradient(90deg, var(--color-tint-strong), transparent 85%);
     border-left: 2px solid var(--color-signal);
   }
   .glass-modal {
-    background: #0e0e0e;
-    border: 1px solid #262626;
+    background: var(--color-solid);
+    border: 1px solid var(--color-line-strong);
     border-radius: var(--radius-panel);
-    box-shadow: 0 40px 80px -20px rgb(0 0 0 / 0.85);
+    box-shadow: 0 40px 80px -20px rgb(20 0 40 / 0.5);
   }
   .glass-toast {
-    background: #141414;
-    border: 1px solid #2c2c2c;
+    background: var(--color-solid);
+    border: 1px solid var(--color-line-strong);
     border-radius: var(--radius-card);
+    box-shadow: var(--shadow-lift);
   }
 
-  @supports (backdrop-filter: blur(1px)) {
-    .glass-nav { background: rgb(10 10 10 / 0.78); backdrop-filter: blur(18px); }
-  }
+  /* Tiles that rise in on load and lift on hover. */
+  .rise { animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .lift { transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease; }
+  .lift:hover { transform: translateY(-3px); box-shadow: var(--shadow-lift); }
+  @keyframes rise { from { opacity: 0; transform: translateY(12px) scale(0.985); } }
+  .grow-x { transform-origin: left; animation: grow-x 1s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  @keyframes grow-x { from { transform: scaleX(0); } }
+  .grow-y { transform-origin: bottom; animation: grow-y 1s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  @keyframes grow-y { from { transform: scaleY(0); } }
+  .pulse { animation: pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: 0.35; } }
 
-  .scrim { position: fixed; inset: 0; background: rgb(0 0 0 / 0.72); z-index: var(--z-overlay); }
+  .scrim { position: fixed; inset: 0; background: rgb(0 0 0 / 0.55); z-index: var(--z-overlay); }
 
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
     min-height: 2.75rem; padding: 0 1.1rem; border-radius: var(--radius-control);
     font-weight: 500; transition: background-color 150ms, border-color 150ms, color 150ms;
   }
-  .btn-primary { background: var(--color-ink); color: #050505; font-weight: 600; }
-  .btn-primary:hover { background: #d02c27; color: #ffffff; }
-  .btn-accent { background: #d02c27; color: #ffffff; font-weight: 600; }  /* white on it: 5.2:1 */
-  .btn-accent:hover { background: #b8231f; }
-  .btn-quiet { border: 1px solid #2c2c2c; color: var(--color-ink); }
-  .btn-quiet:hover { border-color: #5a5a5a; }
-  .btn-danger { border: 1px solid rgb(240 82 91 / 0.5); color: #ff9aa0; }
+  .btn-primary { background: var(--color-ink); color: var(--color-on-ink); font-weight: 600; }
+  .btn-primary:hover { background: var(--color-accent-fill); color: #ffffff; }
+  .btn-accent { background: var(--color-accent-fill); color: #ffffff; font-weight: 600; }  /* white on #9333ea: 5.4:1 */
+  .btn-accent:hover { background: #7e22ce; }
+  .btn-quiet { border: 1px solid var(--color-line-strong); color: var(--color-ink); background: var(--color-tint); }
+  .btn-quiet:hover { border-color: var(--color-line-hover); }
+  .btn-danger { border: 1px solid var(--color-danger-line); color: var(--color-danger-ink); }
   .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
   .field {
     width: 100%; min-height: 2.75rem; padding: 0.55rem 0.8rem; border-radius: var(--radius-control);
-    background: #050505; border: 1px solid #2c2c2c; color: var(--color-ink);
+    background: var(--color-midnight); border: 1px solid var(--color-line-strong); color: var(--color-ink);
   }
   .field:focus-visible { outline-offset: 0; border-color: var(--color-ink); }
   .field[aria-invalid="true"] { border-color: var(--color-critical); }
 
-  .skeleton { background: linear-gradient(90deg, rgb(255 255 255 / 0.04), rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.04)); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; border-radius: 8px; }
+  .skeleton { background: linear-gradient(90deg, var(--color-tint), var(--color-tint-strong), var(--color-tint)); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; border-radius: 8px; }
   @keyframes shimmer { to { background-position: -200% 0; } }
 }
 

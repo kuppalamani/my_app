@@ -71,9 +71,9 @@ function Milestones({ goal }: { goal: Rec }) {
   const pct = goalProgress(items.map((i) => ({ status: String(i.status) })));
 
   return (
-    <div className="mt-4 border-t border-white/10 pt-4">
+    <div className="mt-4 border-t border-line pt-4">
       <div className="flex items-center gap-3">
-        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Milestone progress">
+        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-tint-strong" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Milestone progress">
           <div className="h-full rounded-full bg-signal transition-[width]" style={{ width: `${pct}%` }} />
         </div>
         <span className="text-sm text-ink-muted">{pct}%</span>
@@ -82,8 +82,8 @@ function Milestones({ goal }: { goal: Rec }) {
         <ol className="mt-3 grid gap-1">
           {items.map((m) => (
             <li key={m.id}>
-              <label className="flex cursor-pointer items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-white/5">
-                <input type="checkbox" className="h-4 w-4 accent-[#f04a44]" checked={m.status === "completed"} onChange={() => toggle.mutate(m)} disabled={toggle.isPending} />
+              <label className="flex cursor-pointer items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-tint">
+                <input type="checkbox" className="h-4 w-4 accent-signal" checked={m.status === "completed"} onChange={() => toggle.mutate(m)} disabled={toggle.isPending} />
                 <span className={m.status === "completed" ? "text-ink-faint line-through" : ""}>{m.title}</span>
               </label>
             </li>
@@ -198,9 +198,9 @@ export function Goals() {
           <p className="text-ink-muted">{q.data ? `${goals.length} of ${q.data.items.length} shown` : "Loading…"}</p>
         </div>
         <div className="flex gap-2">
-          <div role="group" aria-label="View" className="flex rounded-[10px] border border-white/15 p-0.5">
+          <div role="group" aria-label="View" className="flex rounded-[10px] border border-line-strong p-0.5">
             {(["list", "board"] as const).map((v) => (
-              <button key={v} aria-pressed={view === v} onClick={() => setView(v)} className={`rounded-lg px-3 py-1.5 text-sm ${view === v ? "bg-white/10 text-ink" : "text-ink-muted"}`}>{label(v)}</button>
+              <button key={v} aria-pressed={view === v} onClick={() => setView(v)} className={`rounded-lg px-3 py-1.5 text-sm ${view === v ? "bg-tint-strong text-ink" : "text-ink-muted"}`}>{label(v)}</button>
             ))}
           </div>
           <button className="btn btn-primary" onClick={() => setCreating(true)}>Add a goal</button>
@@ -218,10 +218,10 @@ export function Goals() {
         <select id="g-cat" className="field w-auto" value={category} onChange={(e) => setCategory(e.target.value)}>
           <option value="all">All categories</option>{CATEGORIES.map((c) => <option key={c} value={c}>{label(c)}</option>)}
         </select>
-        <label className="flex items-center gap-2 text-sm text-ink-muted"><input type="checkbox" className="accent-[#f04a44]" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} />Show archived</label>
+        <label className="flex items-center gap-2 text-sm text-ink-muted"><input type="checkbox" className="accent-signal" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} />Show archived</label>
       </div>
 
-      {q.isError && <p role="alert" className="glass-card mt-4 p-4 text-[#ff9aa0]">Goals could not load: {(q.error as Error).message} <button className="ml-2 text-signal underline" onClick={() => q.refetch()}>Retry</button></p>}
+      {q.isError && <p role="alert" className="glass-card mt-4 p-4 text-danger-ink">Goals could not load: {(q.error as Error).message} <button className="ml-2 text-signal underline" onClick={() => q.refetch()}>Retry</button></p>}
       {q.isLoading && <div className="mt-6 grid gap-3">{[0, 1, 2].map((i) => <div key={i} className="skeleton h-16" />)}</div>}
       {q.data && goals.length === 0 && (
         <div className="glass-card mt-6 p-8 text-center">
@@ -256,7 +256,7 @@ export function Goals() {
           <div>
             <label htmlFor="title" className="mb-1 block text-sm text-ink-muted">Title</label>
             <input id="title" className="field" aria-invalid={!!errors.title} aria-describedby="title-err" {...register("title")} />
-            <p id="title-err" className="mt-1 text-sm text-[#ff9aa0]">{errors.title?.message}</p>
+            <p id="title-err" className="mt-1 text-sm text-danger-ink">{errors.title?.message}</p>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div><label htmlFor="cat" className="mb-1 block text-sm text-ink-muted">Category</label>
@@ -267,7 +267,7 @@ export function Goals() {
               <select id="pr" className="field" {...register("priority")}>{["low", "medium", "high", "critical"].map((c) => <option key={c} value={c}>{label(c)}</option>)}</select></div>
             <div><label htmlFor="td" className="mb-1 block text-sm text-ink-muted">Target date</label>
               <input id="td" type="date" className="field" aria-invalid={!!errors.targetDate} {...register("targetDate")} />
-              <p className="mt-1 text-sm text-[#ff9aa0]">{errors.targetDate?.message}</p></div>
+              <p className="mt-1 text-sm text-danger-ink">{errors.targetDate?.message}</p></div>
           </div>
           <div>
             <label htmlFor="sc" className="mb-1 block text-sm text-ink-muted">Success criteria</label>

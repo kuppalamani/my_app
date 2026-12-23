@@ -48,7 +48,7 @@ function CharacterDialog({ draft, rec, channelId, onClose }: { draft: Draft | nu
       <form onSubmit={save} noValidate className="grid gap-3">
         <div><label htmlFor="cc-n" className="mb-1 block text-sm text-ink-muted">Name</label><input id="cc-n" className="field" value={f.name} onChange={set("name")} /></div>
         {famous && (
-          <div role="alert" className="rounded-xl border border-[#5c1a17] bg-[#1a0d0c] p-3 text-sm">
+          <div role="alert" className="rounded-xl border border-danger-line bg-danger-bg p-3 text-sm">
             <p className="font-semibold text-signal">This looks like a well-known character.</p>
             <p className="mt-1 text-ink-muted">Famous characters belong to their studios. Use an original character, or choose Licensed or Permission received below and record the proof you hold. Changing the colours or name of someone else&apos;s character doesn&apos;t make it yours.</p>
           </div>
@@ -56,22 +56,22 @@ function CharacterDialog({ draft, rec, channelId, onClose }: { draft: Draft | nu
         <fieldset>
           <legend className="mb-2 text-sm text-ink-muted">Content rights</legend>
           <div className="grid gap-2 sm:grid-cols-2">{Object.entries(RIGHTS).map(([k, [l, d]]) => (
-            <label key={k} className={`flex cursor-pointer gap-3 rounded-xl border p-3 ${f.rights === k ? "border-ink bg-[#161616]" : "border-[#2c2c2c]"}`}>
-              <input type="radio" name="rights" className="mt-1 accent-[#f04a44]" checked={f.rights === k} onChange={() => setF((x) => ({ ...x, rights: k }))} />
+            <label key={k} className={`flex cursor-pointer gap-3 rounded-xl border p-3 ${f.rights === k ? "border-ink bg-sunken" : "border-line-strong"}`}>
+              <input type="radio" name="rights" className="mt-1 accent-signal" checked={f.rights === k} onChange={() => setF((x) => ({ ...x, rights: k }))} />
               <span><span className="block text-sm font-medium">{l}</span><span className="text-xs text-ink-muted">{d}</span></span>
             </label>
           ))}</div>
         </fieldset>
         {needsProof && (
-          <div className="grid gap-2 rounded-xl border border-[#2c2c2c] p-3">
+          <div className="grid gap-2 rounded-xl border border-line-strong p-3">
             <div><label htmlFor="cc-e" className="mb-1 block text-sm text-ink-muted">Where the licence or permission is recorded</label><input id="cc-e" className="field" placeholder="Agreement dated 4 Mar 2026, PDF in Drive › Licences" value={f.rightsEvidence} onChange={set("rightsEvidence")} /></div>
-            <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1 h-4 w-4 accent-[#f04a44]" checked={f.rightsConfirmed} onChange={(e) => setF((x) => ({ ...x, rightsConfirmed: e.target.checked }))} />I confirm I hold this licence or permission for use in my videos.</label>
+            <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1 h-4 w-4 accent-signal" checked={f.rightsConfirmed} onChange={(e) => setF((x) => ({ ...x, rightsConfirmed: e.target.checked }))} />I confirm I hold this licence or permission for use in my videos.</label>
           </div>
         )}
         <div><label htmlFor="cc-p" className="mb-1 block text-sm text-ink-muted">Personality</label><textarea id="cc-p" rows={2} className="field" value={f.personality} onChange={set("personality")} /></div>
         <div><label htmlFor="cc-a" className="mb-1 block text-sm text-ink-muted">Appearance</label><textarea id="cc-a" rows={2} className="field" value={f.appearance} onChange={set("appearance")} /></div>
         <div><label htmlFor="cc-b" className="mb-1 block text-sm text-ink-muted">Character bible</label><textarea id="cc-b" rows={4} className="field" placeholder="Backstory, catchphrase, words they always or never use, friends" value={f.bible} onChange={set("bible")} /></div>
-        {err && <p role="alert" className="text-sm text-[#ff9aa0]">{err}</p>}
+        {err && <p role="alert" className="text-sm text-danger-ink">{err}</p>}
         <div className="flex justify-end gap-2"><button type="button" className="btn btn-quiet" onClick={onClose}>Cancel</button><button className="btn btn-primary">Save character</button></div>
       </form>
     </Dialog>
@@ -93,11 +93,11 @@ export function Characters({ channelId }: { channelId: string }) {
       <ul className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">{list.map((c) => {
         const issue = characterRightsIssue(c as never);
         return (
-          <li key={c.id}><button className="glass-card h-full w-full p-5 text-left transition-colors hover:border-[#3a3a3a]" onClick={() => setEditing({ rec: c, d: { ...blank(), ...Object.fromEntries(Object.entries(c).filter(([k, v]) => k in blank() && v != null)) } as Draft })}>
+          <li key={c.id}><button className="glass-card h-full w-full p-5 text-left transition-colors hover:border-line-hover" onClick={() => setEditing({ rec: c, d: { ...blank(), ...Object.fromEntries(Object.entries(c).filter(([k, v]) => k in blank() && v != null)) } as Draft })}>
             <span className="flex items-start justify-between gap-2"><span className="font-display text-lg font-semibold">{c.name}</span>
-              <span className={`shrink-0 text-xs ${issue ? "text-[#ff9aa0]" : "text-ok"}`}>{RIGHTS[c.rights]?.[0] ?? c.rights}</span></span>
+              <span className={`shrink-0 text-xs ${issue ? "text-danger-ink" : "text-ok"}`}>{RIGHTS[c.rights]?.[0] ?? c.rights}</span></span>
             {c.personality && <span className="mt-1 line-clamp-2 block text-sm text-ink-muted">{c.personality}</span>}
-            {issue && <span className="mt-2 block text-xs text-[#ff9aa0]">{issue}</span>}
+            {issue && <span className="mt-2 block text-xs text-danger-ink">{issue}</span>}
           </button></li>
         );
       })}</ul>

@@ -22,10 +22,10 @@ function dayLabel(s: Rec) {
   return STATUS_LABEL[s.status] ?? s.status;
 }
 function cellStyle(s: Rec | undefined) {
-  if (!s) return "border-[#1f1f1f]";
-  if (s.status === "working") return s.shift === "night" ? "border-[#5c1a17] bg-[#2a0f0d]" : "border-[#2c2c2c] bg-[#161616]";
-  if (s.status === "on_call") return "border-[#5a4316] bg-[#211a0c]";
-  return "border-dashed border-[#2c2c2c]";
+  if (!s) return "border-line";
+  if (s.status === "working") return s.shift === "night" ? "border-[color-mix(in_srgb,var(--color-signal)_40%,transparent)] bg-[color-mix(in_srgb,var(--color-signal)_14%,transparent)]" : "border-line-strong bg-sunken";
+  if (s.status === "on_call") return "border-warn-line bg-warn-bg";
+  return "border-dashed border-line-strong";
 }
 const timedDay = (s: Rec) => s.status === "working" || s.status === "on_call";
 const fmtDay = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
@@ -54,7 +54,7 @@ function NextShiftCard({ shifts, loading }: { shifts: ShiftRec[]; loading?: bool
   );
   const s = next.shift;
   return (
-    <section className={`glass-panel p-5 ${next.inProgress ? "border-[#5c1a17]" : ""}`}>
+    <section className={`glass-panel p-5 ${next.inProgress ? "border-signal" : ""}`}>
       <h2 className="text-sm text-ink-muted">{next.inProgress ? "On shift now" : "Next shift"}</h2>
       <p className="mt-2 font-display text-3xl font-semibold">{dayLabel(s)}<span className="ml-3 text-lg font-normal text-ink-muted">{fmtDay(s.date)}</span></p>
       <p className="mt-1 tabular-nums text-ink-muted">{s.startTime}–{s.endTime ?? "?"} IST</p>
@@ -118,7 +118,7 @@ function DayDialog({ date, rec, plans, onClose }: { date: string | null; rec?: R
           <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Day type">
             {STATUSES.map((s) => (
               <button key={s} type="button" role="radio" aria-checked={status === s} onClick={() => setStatus(s)}
-                className={`rounded-lg border px-3 py-2 text-sm ${status === s ? "border-ink bg-ink text-[#050505] font-semibold" : "border-[#2c2c2c] text-ink-muted"}`}>{STATUS_LABEL[s]}</button>
+                className={`rounded-lg border px-3 py-2 text-sm ${status === s ? "border-ink bg-ink text-on-ink font-semibold" : "border-line-strong text-ink-muted"}`}>{STATUS_LABEL[s]}</button>
             ))}
           </div>
         </div>
@@ -144,7 +144,7 @@ function DayDialog({ date, rec, plans, onClose }: { date: string | null; rec?: R
             <p className="mt-1 text-xs text-ink-faint">Sent to your WhatsApp. <Link className="underline" href="/app/notifications">Alert settings</Link></p>
           </div>
         )}
-        {err && <p role="alert" className="text-sm text-[#ff9aa0]">{err}</p>}
+        {err && <p role="alert" className="text-sm text-danger-ink">{err}</p>}
         <div className="flex flex-wrap justify-between gap-2">
           {rec ? <button type="button" className="btn btn-danger" disabled={busy} onClick={clear}>Clear day</button> : <span />}
           <div className="flex gap-2">
@@ -200,17 +200,17 @@ function DayPlans({ date, plans }: { date: string; plans: Rec[] }) {
   };
 
   return (
-    <section className="mt-6 border-t border-[#1f1f1f] pt-5" aria-labelledby="plans-h">
+    <section className="mt-6 border-t border-line pt-5" aria-labelledby="plans-h">
       <h3 id="plans-h" className="font-display text-base font-semibold">Plans</h3>
       {sorted.length > 0 ? (
         <ul className="mt-3 grid gap-2">{sorted.map((p) => (
-          <li key={p.id} className="flex items-center gap-3 rounded-lg border border-[#1f1f1f] px-3 py-2">
-            <input type="checkbox" className="h-4 w-4 shrink-0 accent-[#f04a44]" checked={p.status === "done"} onChange={() => toggle(p)} aria-label={`Mark ${p.title} done`} />
+          <li key={p.id} className="flex items-center gap-3 rounded-lg border border-line px-3 py-2">
+            <input type="checkbox" className="h-4 w-4 shrink-0 accent-signal" checked={p.status === "done"} onChange={() => toggle(p)} aria-label={`Mark ${p.title} done`} />
             <div className="min-w-0 flex-1">
               <p className={`text-sm ${p.status === "done" ? "text-ink-faint line-through" : ""}`}>{p.dueTime && <span className="mr-2 tabular-nums text-ink-muted">{p.dueTime}</span>}{p.title}</p>
               <p className="text-xs text-ink-faint">{remindText(p)}</p>
             </div>
-            <button className="text-sm text-ink-muted hover:text-[#ff9aa0]" onClick={() => remove(p)} aria-label={`Remove ${p.title}`}>Remove</button>
+            <button className="text-sm text-ink-muted hover:text-danger-ink" onClick={() => remove(p)} aria-label={`Remove ${p.title}`}>Remove</button>
           </li>))}</ul>
       ) : <p className="mt-2 text-sm text-ink-muted">No plans for this day.</p>}
       <form onSubmit={add} noValidate className="mt-4 grid gap-3">
@@ -231,7 +231,7 @@ function DayPlans({ date, plans }: { date: string; plans: Rec[] }) {
           </div>
         </div>
         <p className="text-xs text-ink-faint">Every plan appears in that day&apos;s WhatsApp schedule message. Plans with a time also get their own reminder.</p>
-        {err && <p role="alert" className="text-sm text-[#ff9aa0]">{err}</p>}
+        {err && <p role="alert" className="text-sm text-danger-ink">{err}</p>}
         <div className="flex justify-end"><button className="btn btn-quiet" disabled={busy}>{busy ? "Adding…" : "Add plan"}</button></div>
       </form>
     </section>
@@ -276,19 +276,19 @@ function ImportDialog({ open, onClose }: { open: boolean; onClose: () => void })
         </div>
         {preview && (
           <div className="grid gap-3">
-            <p className="text-sm"><strong>{preview.summary.create}</strong> new · <strong>{preview.summary.update}</strong> changed · <span className="text-ink-muted">{preview.summary.unchanged} unchanged</span>{preview.errors.length ? <span className="text-[#ff9aa0]"> · {preview.errors.length} to fix</span> : null}</p>
+            <p className="text-sm"><strong>{preview.summary.create}</strong> new · <strong>{preview.summary.update}</strong> changed · <span className="text-ink-muted">{preview.summary.unchanged} unchanged</span>{preview.errors.length ? <span className="text-danger-ink"> · {preview.errors.length} to fix</span> : null}</p>
             {preview.errors.length > 0 && (
-              <ul role="alert" className="grid gap-1 rounded-xl border border-[#5c1a17] p-3 text-sm text-[#ff9aa0]">
+              <ul role="alert" className="grid gap-1 rounded-xl border border-danger-line p-3 text-sm text-danger-ink">
                 {preview.errors.slice(0, 8).map((e) => <li key={e.line}>Row {e.line}: {e.message}</li>)}
                 {preview.errors.length > 8 && <li>…and {preview.errors.length - 8} more</li>}
               </ul>
             )}
             {preview.rows.length > 0 && (
-              <div className="max-h-56 overflow-auto rounded-xl border border-[#1f1f1f]">
+              <div className="max-h-56 overflow-auto rounded-xl border border-line">
                 <table className="w-full text-sm">
-                  <thead className="sticky top-0 bg-[#0e0e0e] text-left text-ink-muted"><tr><th className="px-3 py-2">Date</th><th className="px-3 py-2">Day</th><th className="px-3 py-2">Time</th><th className="px-3 py-2">Change</th></tr></thead>
+                  <thead className="sticky top-0 bg-midnight text-left text-ink-muted"><tr><th className="px-3 py-2">Date</th><th className="px-3 py-2">Day</th><th className="px-3 py-2">Time</th><th className="px-3 py-2">Change</th></tr></thead>
                   <tbody>{preview.rows.map((r) => (
-                    <tr key={r.date} className="border-t border-[#1f1f1f]">
+                    <tr key={r.date} className="border-t border-line">
                       <td className="whitespace-nowrap px-3 py-1.5">{fmtDay(r.date)}</td>
                       <td className="px-3 py-1.5">{r.status === "working" ? cap(r.shift ?? "working") : STATUS_LABEL[r.status]}</td>
                       <td className="whitespace-nowrap px-3 py-1.5 tabular-nums text-ink-muted">{r.startTime ? `${r.startTime}–${r.endTime ?? ""}` : "—"}</td>
@@ -299,7 +299,7 @@ function ImportDialog({ open, onClose }: { open: boolean; onClose: () => void })
             )}
           </div>
         )}
-        {err && <p role="alert" className="text-sm text-[#ff9aa0]">{err}</p>}
+        {err && <p role="alert" className="text-sm text-danger-ink">{err}</p>}
         <div className="flex justify-end gap-2">
           <button className="btn btn-quiet" onClick={close}>Cancel</button>
           {!preview
@@ -349,7 +349,7 @@ export function Roster() {
         </div>
       </div>
 
-      {roster.isError && <p role="alert" className="glass-card mt-4 p-4 text-[#ff9aa0]">The roster could not load: {errText(roster.error)} <button className="ml-2 underline" onClick={() => roster.refetch()}>Retry</button></p>}
+      {roster.isError && <p role="alert" className="glass-card mt-4 p-4 text-danger-ink">The roster could not load: {errText(roster.error)} <button className="ml-2 underline" onClick={() => roster.refetch()}>Retry</button></p>}
 
       <div className="mt-6 xl:hidden"><NextShiftCard shifts={roster.data ?? []} loading={roster.isLoading} /></div>
       <div className="mt-4 grid gap-4 xl:mt-6 xl:grid-cols-[minmax(0,1fr)_340px]">
@@ -372,10 +372,10 @@ export function Roster() {
                 const isToday = d === today;
                 return (
                   <button key={d} onClick={() => setEditing(d)} aria-label={`${fmtDay(d)}: ${s ? dayLabel(s) : "nothing set"}${open ? `, ${open} plan${open > 1 ? "s" : ""}` : ""}`}
-                    className={`flex min-h-16 flex-col items-start rounded-lg border p-1.5 text-left transition-colors hover:border-[#4a4a4a] sm:min-h-24 sm:p-2 ${cellStyle(s)} ${isToday ? "outline outline-2 outline-[var(--color-signal)]" : ""}`}>
+                    className={`flex min-h-16 flex-col items-start rounded-lg border p-1.5 text-left transition-colors hover:border-line-hover sm:min-h-24 sm:p-2 ${cellStyle(s)} ${isToday ? "outline outline-2 outline-[var(--color-signal)]" : ""}`}>
                     <span className="flex w-full items-center justify-between gap-1">
                       <span className={`text-xs tabular-nums ${isToday ? "font-semibold text-signal" : "text-ink-muted"}`}>{Number(d.slice(8))}</span>
-                      {open > 0 && <span aria-hidden className="rounded-full bg-[#d02c27] px-1.5 text-[10px] font-semibold leading-4 text-white">{open}</span>}
+                      {open > 0 && <span aria-hidden className="rounded-full bg-[#db2777] px-1.5 text-[10px] font-semibold leading-4 text-white">{open}</span>}
                     </span>
                     {s && <>
                       <span className="mt-auto text-xs font-semibold sm:hidden">{CODE[s.status === "working" ? s.shift ?? "" : s.status] ?? ""}</span>
@@ -387,7 +387,7 @@ export function Roster() {
               })}
             </div>
           )}
-          <p className="mt-3 text-xs text-ink-faint">Tap a day to change its shift or add plans. Night shifts are tinted red, on-call days amber, days off dashed. A red number is how many plans that day has.</p>
+          <p className="mt-3 text-xs text-ink-faint">Tap a day to change its shift or add plans. Night shifts are tinted purple, on-call days amber, days off dashed. The pink number is how many plans that day has.</p>
         </section>
 
         <aside className="grid content-start gap-4">
@@ -396,7 +396,7 @@ export function Roster() {
             <h2 id="sum-h" className="font-display text-lg font-semibold">This month</h2>
             <dl className="mt-3 grid grid-cols-3 gap-3 text-center">
               {[["Shifts", summary.working], ["Nights", summary.nights], ["Hours", summary.hours], ["On call", summary.onCall], ["Leave", summary.leave + summary.holiday], ["Off", summary.weekOff]].map(([k, v]) => (
-                <div key={k} className="rounded-lg bg-[#141414] p-2"><dt className="text-xs text-ink-muted">{k}</dt><dd className="font-display text-xl font-semibold tabular-nums">{v}</dd></div>
+                <div key={k} className="rounded-lg bg-sunken p-2"><dt className="text-xs text-ink-muted">{k}</dt><dd className="font-display text-xl font-semibold tabular-nums">{v}</dd></div>
               ))}
             </dl>
           </section>
@@ -406,7 +406,7 @@ export function Roster() {
               <ul className="mt-2 grid gap-1 text-sm">{upcoming.map((s) => {
                 const dayPlans = (plansByDate.get(s.date) ?? []).filter((p) => p.status !== "done").sort((a, b) => String(a.dueTime ?? "99").localeCompare(String(b.dueTime ?? "99")));
                 return (
-                  <li key={s.id} className="border-b border-[#1a1a1a] py-1.5 last:border-0">
+                  <li key={s.id} className="border-b border-line py-1.5 last:border-0">
                     <div className="flex justify-between gap-2">
                       <span>{fmtDay(s.date)}</span>
                       <span className="text-right text-ink-muted">{dayLabel(s)}{s.startTime && timedDay(s) ? ` · ${s.startTime}–${s.endTime}` : ""}{s.status === "working" ? ` · ${shiftHours(s)} h` : ""}</span>

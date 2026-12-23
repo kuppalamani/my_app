@@ -150,7 +150,7 @@ export function PortfolioView({ data, preview = false }: { data: Portfolio; prev
           </div>
         </section>
 
-        <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-white/10 py-8 text-sm text-ink-faint">
+        <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-line py-8 text-sm text-ink-faint">
           <p>© {new Date().getFullYear()} {p.fullName}</p>
           {!preview && <Link href="/app" className="hover:text-ink">Owner sign in</Link>}
         </footer>

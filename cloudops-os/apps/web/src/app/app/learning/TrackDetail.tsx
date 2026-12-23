@@ -101,10 +101,10 @@ function AddResource({ track, count, open, onClose }: { track: Rec; count: numbe
 
   return (
     <Dialog open={open} onClose={close} title="Add a video, channel, file or link">
-      <div role="tablist" aria-label="How to add" className="mb-4 inline-flex rounded-xl border border-[#1f1f1f] p-1">
+      <div role="tablist" aria-label="How to add" className="mb-4 inline-flex rounded-xl border border-line p-1">
         {([["link", "Paste a link"], ["upload", "Upload a file"]] as const).map(([k, l]) => (
           <button key={k} type="button" role="tab" aria-selected={mode === k} onClick={() => { setMode(k); setErr(null); }}
-            className={`rounded-lg px-4 py-2 text-sm ${mode === k ? "bg-[#1a1a1a] font-semibold text-ink" : "text-ink-muted"}`}>{l}</button>
+            className={`rounded-lg px-4 py-2 text-sm ${mode === k ? "bg-indigo font-semibold text-ink" : "text-ink-muted"}`}>{l}</button>
         ))}
       </div>
       {mode === "upload" ? (
@@ -118,7 +118,7 @@ function AddResource({ track, count, open, onClose }: { track: Rec; count: numbe
             <label htmlFor="lr-ftitle" className="mb-1 block text-sm text-ink-muted">Title</label>
             <input id="lr-ftitle" className="field" value={title} onChange={(e) => setTitle(e.target.value)} />
           </div>
-          {err && <p role="alert" className="text-sm text-[#ff9aa0]">{err}</p>}
+          {err && <p role="alert" className="text-sm text-danger-ink">{err}</p>}
           <div className="flex justify-end gap-2">
             <button type="button" className="btn btn-quiet" onClick={close}>Cancel</button>
             <button className="btn btn-primary" disabled={busy}>{busy ? "Uploading…" : "Upload"}</button>
@@ -132,7 +132,7 @@ function AddResource({ track, count, open, onClose }: { track: Rec; count: numbe
           {parsed && <p className="mt-1 text-sm text-ink-muted">Looks like a {KIND_LABEL[parsed.kind].toLowerCase()}.</p>}
         </div>
         {(isPlaylist || isChannel) && (
-          <div className="rounded-xl border border-[#2c2c2c] p-4">
+          <div className="rounded-xl border border-line-strong p-4">
             <p className="text-sm">{isChannel
               ? `Import this channel's latest videos, oldest first, each as its own item${track.sequenced ? ", unlocked one at a time" : ""}.`
               : `Import every video in this playlist as its own item${track.sequenced ? ", unlocked one at a time" : ""}.`}</p>
@@ -164,7 +164,7 @@ function AddResource({ track, count, open, onClose }: { track: Rec; count: numbe
             </div>
           </div>
         </div>
-        {err && <p role="alert" className="text-sm text-[#ff9aa0]">{err}</p>}
+        {err && <p role="alert" className="text-sm text-danger-ink">{err}</p>}
         <div className="flex justify-end gap-2">
           <button type="button" className="btn btn-quiet" onClick={close}>Cancel</button>
           <button className="btn btn-primary" disabled={busy}>{isPlaylist || isChannel ? "Add as one item" : "Add"}</button>
@@ -192,7 +192,7 @@ function LogTime({ r, onDone }: { r: Rec; onDone: () => void }) {
     } catch (err) { toast({ kind: "error", text: errText(err) }); } finally { setBusy(false); }
   };
   return (
-    <form onSubmit={submit} className="mt-3 flex flex-wrap items-end gap-3 rounded-xl border border-[#2c2c2c] p-3">
+    <form onSubmit={submit} className="mt-3 flex flex-wrap items-end gap-3 rounded-xl border border-line-strong p-3">
       <div>
         <label htmlFor={`lt-m-${r.id}`} className="mb-1 block text-xs text-ink-muted">Minutes spent</label>
         <input id={`lt-m-${r.id}`} type="number" min={1} max={1440} className="field w-28" value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} />
@@ -234,7 +234,7 @@ function ResourceRow({ r, n }: { r: Rec; n: number }) {
   return (
     <li className={`glass-card p-4 ${locked ? "opacity-60" : ""}`}>
       <div className="flex flex-wrap items-start gap-3">
-        <span aria-hidden className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm font-semibold ${done ? "bg-[#d02c27] text-white" : "bg-indigo text-ink-muted"}`}>{done ? "✓" : locked ? "🔒" : n}</span>
+        <span aria-hidden className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm font-semibold ${done ? "bg-accent-fill text-white" : "bg-indigo text-ink-muted"}`}>{done ? "✓" : locked ? "🔒" : n}</span>
         <div className="min-w-0 flex-1">
           <a href={r.url} target="_blank" rel="noopener noreferrer" className="font-medium hover:text-signal">{r.title}</a>
           <p className="text-sm text-ink-muted">
@@ -245,7 +245,7 @@ function ResourceRow({ r, n }: { r: Rec; n: number }) {
             {locked ? " · unlocks after the one before" : ""}
           </p>
           {r.practiceTask && !locked && (
-            <p className="mt-2 border-l-2 border-[#5c1a17] pl-3 text-sm"><span className="font-medium text-signal">Practice: </span><span className="text-ink-muted">{r.practiceTask}</span></p>
+            <p className="mt-2 border-l-2 border-danger-line pl-3 text-sm"><span className="font-medium text-signal">Practice: </span><span className="text-ink-muted">{r.practiceTask}</span></p>
           )}
         </div>
         {!locked && !done && (
@@ -291,7 +291,7 @@ export function TrackDetail({ trackId }: { trackId: string }) {
 
   if (track.isError) return (
     <div className="glass-card p-6">
-      <p role="alert" className="text-[#ff9aa0]">This track could not load: {errText(track.error)}</p>
+      <p role="alert" className="text-danger-ink">This track could not load: {errText(track.error)}</p>
       <Link href="/app/learning" className="btn btn-quiet mt-4">Back to Learning</Link>
     </div>
   );
@@ -319,7 +319,7 @@ export function TrackDetail({ trackId }: { trackId: string }) {
           </select>
         </label>
         <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" className="h-4 w-4 accent-[#f04a44]" checked={!!t.sequenced} onChange={(e) => patch({ sequenced: e.target.checked })} />
+          <input type="checkbox" className="h-4 w-4 accent-signal" checked={!!t.sequenced} onChange={(e) => patch({ sequenced: e.target.checked })} />
           Go in order (unlock one at a time)
         </label>
       </div>

@@ -60,14 +60,14 @@ function AddTrack({ open, onClose, categories }: { open: boolean; onClose: () =>
         <div>
           <label htmlFor="lt-name" className="mb-1 block text-sm text-ink-muted">Track name</label>
           <input id="lt-name" className="field" placeholder="For example, AWS Networking" aria-invalid={!!errors.name} aria-describedby="lt-name-err" {...register("name")} />
-          <p id="lt-name-err" className="mt-1 text-sm text-[#ff9aa0]">{errors.name?.message}</p>
+          <p id="lt-name-err" className="mt-1 text-sm text-danger-ink">{errors.name?.message}</p>
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label htmlFor="lt-cat" className="mb-1 block text-sm text-ink-muted">Category</label>
             <input id="lt-cat" className="field" list="lt-cats" aria-invalid={!!errors.category} {...register("category")} />
             <datalist id="lt-cats">{categories.map((c) => <option key={c} value={c} />)}</datalist>
-            <p className="mt-1 text-sm text-[#ff9aa0]">{errors.category?.message}</p>
+            <p className="mt-1 text-sm text-danger-ink">{errors.category?.message}</p>
           </div>
           <div>
             <label htmlFor="lt-date" className="mb-1 block text-sm text-ink-muted">Target date</label>
@@ -80,11 +80,11 @@ function AddTrack({ open, onClose, categories }: { open: boolean; onClose: () =>
           <div>
             <label htmlFor="lt-hrs" className="mb-1 block text-sm text-ink-muted">Estimated hours</label>
             <input id="lt-hrs" type="number" min={0} className="field" aria-invalid={!!errors.estimatedHours} {...register("estimatedHours")} />
-            <p className="mt-1 text-sm text-[#ff9aa0]">{errors.estimatedHours?.message}</p>
+            <p className="mt-1 text-sm text-danger-ink">{errors.estimatedHours?.message}</p>
           </div>
         </div>
         <label className="flex items-start gap-3 text-sm">
-          <input type="checkbox" className="mt-1 h-4 w-4 accent-[#f04a44]" {...register("sequenced")} />
+          <input type="checkbox" className="mt-1 h-4 w-4 accent-signal" {...register("sequenced")} />
           <span><span className="font-medium">Go in order</span><span className="block text-ink-muted">Each video or lesson unlocks when you finish the one before it.</span></span>
         </label>
         <div className="flex justify-end gap-2">
@@ -102,7 +102,7 @@ function TrackCard({ t }: { t: Rec }) {
   const active = t.status === "in_progress";
   return (
     <Link href={`/app/learning?track=${t.id}`}
-      className={`glass-card flex items-center gap-4 p-4 transition-colors hover:border-[#3a3a3a] ${active ? "border-[#4a1d1b]" : ""} ${t.archived ? "opacity-60" : ""}`}>
+      className={`glass-card flex items-center gap-4 p-4 transition-colors hover:border-line-hover ${active ? "border-danger-line" : ""} ${t.archived ? "opacity-60" : ""}`}>
       <ProgressRing pct={pct} label={t.name} />
       <div className="min-w-0">
         <h3 className="truncate font-display text-base font-semibold">{t.name}</h3>
@@ -157,7 +157,7 @@ function Overview() {
             </select>
           </div>
 
-          {tracks.isError && <p role="alert" className="glass-card mt-4 p-4 text-[#ff9aa0]">Tracks could not load: {(tracks.error as Error).message} <button className="ml-2 underline" onClick={() => tracks.refetch()}>Retry</button></p>}
+          {tracks.isError && <p role="alert" className="glass-card mt-4 p-4 text-danger-ink">Tracks could not load: {(tracks.error as Error).message} <button className="ml-2 underline" onClick={() => tracks.refetch()}>Retry</button></p>}
           {tracks.isLoading && <div className="mt-4 grid gap-3 sm:grid-cols-2 2xl:grid-cols-3">{[0, 1, 2, 3].map((i) => <div key={i} className="skeleton h-24" />)}</div>}
           {tracks.data && shown.length === 0 && (
             <div className="glass-card mt-4 p-8 text-center">

@@ -65,7 +65,7 @@ function InterviewDialog({ draft, rec, onClose }: { draft: Draft | null; rec: Re
         <div><L id="ir-fb">Feedback you got</L><textarea id="ir-fb" rows={2} className="field" value={f.feedback} onChange={set("feedback")} /></div>
         <div><L id="ir-ll">Lessons learned</L><textarea id="ir-ll" rows={2} className="field" value={f.lessonsLearned} onChange={set("lessonsLearned")} /></div>
         <div><L id="ir-fu">Follow-ups</L><textarea id="ir-fu" rows={2} className="field" placeholder="Thank-you note, topics to read, next round date" value={f.followUps} onChange={set("followUps")} /></div>
-        {err && <p role="alert" className="text-sm text-[#ff9aa0]">{err}</p>}
+        {err && <p role="alert" className="text-sm text-danger-ink">{err}</p>}
         <div className="flex flex-wrap justify-between gap-2">
           {rec ? (confirmDel ? <span className="flex items-center gap-2 text-sm">Delete this interview? <button type="button" className="btn btn-danger" onClick={remove}>Delete</button><button type="button" className="btn btn-quiet" onClick={() => setConfirmDel(false)}>Keep</button></span>
             : <button type="button" className="btn btn-danger" onClick={() => setConfirmDel(true)}>Delete</button>) : <span />}
@@ -95,7 +95,7 @@ export function Records() {
         <button className="btn btn-primary" onClick={() => setEditing({ d: blank(), rec: null })}>Log an interview</button>
       </div>
       {iv.isLoading && <div className="skeleton mt-4 h-48" />}
-      {iv.isError && <p role="alert" className="glass-card mt-4 p-4 text-[#ff9aa0]">Interviews could not load: {errText(iv.error)}</p>}
+      {iv.isError && <p role="alert" className="glass-card mt-4 p-4 text-danger-ink">Interviews could not load: {errText(iv.error)}</p>}
       {iv.data && !list.length && <p className="glass-card mt-4 p-8 text-center text-ink-muted">No interviews logged yet. After each round, write down what was asked while you remember it.</p>}
       <ul className="mt-4 grid gap-3">{list.map((x) => {
         const asked = (qs.data ?? []).filter((q) => q.experienceId === x.id);
@@ -109,9 +109,9 @@ export function Records() {
               </button>
               <span className={`text-sm font-medium ${RESULT_CLASS[x.result] ?? ""}`}>{RESULT_LABEL[x.result] ?? x.result}</span>
             </div>
-            {x.topics?.length > 0 && <p className="mt-2 flex flex-wrap gap-1.5">{x.topics.map((t: string) => <span key={t} className="rounded-md bg-[#1a1a1a] px-2 py-0.5 text-xs text-ink-muted">{t}</span>)}</p>}
+            {x.topics?.length > 0 && <p className="mt-2 flex flex-wrap gap-1.5">{x.topics.map((t: string) => <span key={t} className="rounded-md bg-indigo px-2 py-0.5 text-xs text-ink-muted">{t}</span>)}</p>}
             {isOpen && (
-              <div className="mt-4 grid gap-4 border-t border-[#1f1f1f] pt-4 text-sm">
+              <div className="mt-4 grid gap-4 border-t border-line pt-4 text-sm">
                 <p className="text-ink-muted">Difficulty {x.difficulty}/5 · confidence {x.confidence}/5{x.interviewer ? ` · with ${x.interviewer}` : ""}</p>
                 {[["Feedback", x.feedback], ["Lessons learned", x.lessonsLearned], ["Follow-ups", x.followUps]].filter(([, v]) => v).map(([k, v]) => <div key={k}><p className="text-xs text-ink-faint">{k}</p><p className="whitespace-pre-wrap">{v}</p></div>)}
                 <div>
