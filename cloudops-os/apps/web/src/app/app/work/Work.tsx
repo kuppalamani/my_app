@@ -387,7 +387,7 @@ export function Work() {
   return (
     <div>
       <p className="text-sm text-ink-muted">{work.data ? `${thisMonth} logged this month · ${published} on your portfolio` : "Loading…"}</p>
-      <h1 className="text-4xl font-semibold">My work</h1>
+      <h1 className="text-2xl font-semibold">My work</h1>
       <div role="tablist" aria-label="My work" className="mt-5 inline-flex rounded-xl border border-line p-1">
         {[["log", "Work log"], ["achievements", "Achievements"]].map(([k, l]) => (
           <button key={k} role="tab" aria-selected={tab === k} onClick={() => router.push(k === "log" ? "/app/work" : "/app/work?tab=achievements")}

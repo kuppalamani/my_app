@@ -22,12 +22,13 @@ export function CommandPalette() {
   const [idx, setIdx] = useState(0);
   const [records, setRecords] = useState<Cmd[]>([]);
   const input = useRef<HTMLInputElement>(null);
+  const initial = useRef("");
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setOpen((o) => !o); }
     };
-    const onOpen = () => setOpen(true);
+    const onOpen = (e: Event) => { initial.current = String((e as CustomEvent<{ q?: string }>).detail?.q ?? ""); setOpen(true); };
     window.addEventListener("keydown", onKey);
     window.addEventListener("open-command-palette", onOpen);
     return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("open-command-palette", onOpen); };
@@ -35,7 +36,7 @@ export function CommandPalette() {
 
   useEffect(() => {
     if (!open) return;
-    setQ(""); setIdx(0);
+    setQ(initial.current); initial.current = ""; setIdx(0);
     setTimeout(() => input.current?.focus(), 0);
     Promise.allSettled(SEARCHABLE.map(([e]) => api.list(e, { limit: "200" }))).then((res) => {
       setRecords(res.flatMap((r, i) => {

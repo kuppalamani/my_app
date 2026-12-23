@@ -1,106 +1,108 @@
 @import "tailwindcss";
 
 /* ------------------------------------------------------------------ */
-/* Design tokens: glass, purple and pink                               */
-/* Dark values here; :root[data-theme="light"] swaps them.             */
+/* Design tokens: terminal panes. Night (dark) values here;            */
+/* :root[data-theme="light"] is the day theme.                          */
 /* ------------------------------------------------------------------ */
 @theme {
-  --color-abyss: #160f1c;                       /* ground under the backdrop */
-  --color-midnight: rgb(255 255 255 / 0.06);    /* tiles and cards on the glass */
-  --color-solid: #241830;                       /* opaque surfaces: dialogs, menus, toasts */
-  --color-indigo: rgb(255 255 255 / 0.1);       /* raised, hover */
-  --color-sunken: rgb(0 0 0 / 0.18);            /* insets inside tiles */
-  --color-line: rgb(255 255 255 / 0.09);
-  --color-line-strong: rgb(255 255 255 / 0.16);
-  --color-line-hover: rgb(255 255 255 / 0.32);
-  --color-tint: rgb(255 255 255 / 0.06);
-  --color-tint-strong: rgb(255 255 255 / 0.12);
-  --color-signal: #d0a6fd;                      /* purple accent for text, bars, focus */
-  --color-accent-fill: #9333ea;                 /* purple behind white text */
-  --color-violet: #f9a8d4;                      /* pink, small highlights */
-  --color-pink: #ec4899;
-  --color-ok: #22d3ee;                          /* cyan "on" / success */
-  --color-ok-bg: rgb(34 211 238 / 0.14);
-  --color-ok-ink: #cffafe;
-  --color-warn: #fbbf24;
-  --color-warn-bg: rgb(251 191 36 / 0.12);
-  --color-warn-line: rgb(251 191 36 / 0.35);
-  --color-critical: #f87171;
-  --color-danger-ink: #fca5a5;                  /* errors stay red */
-  --color-danger-bg: rgb(239 68 68 / 0.12);
-  --color-danger-line: rgb(239 68 68 / 0.35);
-  --color-ink: #ffffff;
-  --color-ink-muted: #d8cbe4;
-  --color-ink-faint: #b9aac8;
-  --color-on-ink: #1d1326;
-  --color-chrome: rgb(30 18 40 / 0.72);         /* rail and dock: dark glass in both themes */
+  --color-abyss: #0d1117;                       /* page */
+  --color-midnight: #010409;                    /* panes and cards */
+  --color-solid: #161b22;                       /* dialogs, menus, toasts */
+  --color-indigo: #161b22;                      /* raised, hover */
+  --color-sunken: #0d1117;                      /* insets inside panes */
+  --color-line: #30363d;
+  --color-line-strong: #3d444d;
+  --color-line-hover: #6e7681;
+  --color-tint: rgb(255 255 255 / 0.04);
+  --color-tint-strong: rgb(255 255 255 / 0.08);
+  --color-signal: #79c0ff;                      /* blue: links, focus, bars */
+  --color-accent-fill: #238636;                 /* green behind white text */
+  --color-violet: #d2a8ff;
+  --color-pink: #f778ba;
+  --color-ok: #7ee787;
+  --color-ok-bg: #0f2d1b;
+  --color-ok-ink: #aff5b4;
+  --color-warn: #d29922;
+  --color-warn-bg: rgb(210 153 34 / 0.12);
+  --color-warn-line: rgb(210 153 34 / 0.4);
+  --color-critical: #ff7b72;
+  --color-danger-ink: #ffa198;
+  --color-danger-bg: rgb(248 81 73 / 0.12);
+  --color-danger-line: rgb(248 81 73 / 0.4);
+  --color-ink: #e6edf3;
+  --color-ink-muted: #9198a1;
+  --color-ink-faint: #848d97;
+  --color-on-ink: #0d1117;
+  --color-chrome: #010409;                      /* sidebar */
 
-  --font-display: "Poppins", "Segoe UI", system-ui, sans-serif;
-  --font-sans: "Inter", "Segoe UI", system-ui, sans-serif;
+  /* Module colours: text/icon colour, and a soft fill behind it. */
+  --color-m-green: #7ee787;  --color-m-green-bg: #0f2d1b;
+  --color-m-blue: #79c0ff;   --color-m-blue-bg: #0c2d4f;
+  --color-m-purple: #d2a8ff; --color-m-purple-bg: #2a1d47;
+  --color-m-orange: #ffa657; --color-m-orange-bg: #3d2410;
+  --color-m-red: #ff7b72;    --color-m-red-bg: #3d1418;
+  --color-m-amber: #d29922;
 
-  --radius-chrome: 30px;
-  --radius-panel: 26px;
-  --radius-card: 22px;
-  --radius-control: 14px;
+  --font-display: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --font-sans: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  --radius-chrome: 12px;
+  --radius-panel: 12px;
+  --radius-card: 10px;
+  --radius-control: 8px;
 }
 
 :root {
-  --mastery-0: rgb(255 255 255 / 0.14); --mastery-1: #6b3a9a; --mastery-2: #a855f7; --mastery-3: #ec4899;
-  --heat-0: rgb(255 255 255 / 0.08); --heat-1: #5b2e86; --heat-2: #a855f7; --heat-3: #ec4899;
+  --mastery-0: #161b22; --mastery-1: #0e4429; --mastery-2: #26a641; --mastery-3: #39d353;
+  --heat-0: #161b22; --heat-1: #0e4429; --heat-2: #26a641; --heat-3: #39d353;
   --shadow-card: none;
-  --shadow-lift: 0 18px 40px rgb(0 0 0 / 0.35);
-  --glass: rgb(46 28 58 / 0.55);
-  --glass-line: rgb(255 255 255 / 0.09);
-  --backdrop:
-    radial-gradient(40% 50% at 8% 55%, #6b2a5e 0%, transparent 70%),
-    radial-gradient(35% 45% at 95% 45%, #4a2a7a 0%, transparent 70%),
-    radial-gradient(60% 40% at 50% 110%, #8a3a62 0%, transparent 70%),
-    radial-gradient(50% 35% at 50% -5%, #9a6a8e 0%, transparent 70%),
-    linear-gradient(180deg, #2e1d36, #160f1c);
+  --shadow-lift: 0 0 0 1px var(--color-line-hover);
+  --bar-quiet: #56606b;                         /* ordinary bars in graphs */
 }
 
-/* Light: frosted white glass over a soft lavender and pink backdrop. */
+/* Day: white panes on a light grey page, with solid module colours. */
 :root[data-theme="light"] {
   color-scheme: light;
-  --color-abyss: #f4eefa;
-  --color-midnight: rgb(255 255 255 / 0.72);
+  --color-abyss: #f6f8fa;
+  --color-midnight: #ffffff;
   --color-solid: #ffffff;
-  --color-indigo: rgb(255 255 255 / 0.92);
-  --color-sunken: rgb(88 50 130 / 0.06);
-  --color-line: rgb(70 40 100 / 0.1);
-  --color-line-strong: rgb(70 40 100 / 0.18);
-  --color-line-hover: rgb(70 40 100 / 0.34);
-  --color-tint: rgb(70 40 100 / 0.05);
-  --color-tint-strong: rgb(70 40 100 / 0.1);
-  --color-signal: #8b2fd6;                      /* 5.6:1 on the light glass */
-  --color-violet: #be185d;
-  --color-pink: #db2777;
-  --color-ok: #0e7490;
-  --color-ok-bg: #e0f7fb;
-  --color-ok-ink: #155e75;
-  --color-warn: #8a5600;
-  --color-warn-bg: #fbf3e2;
-  --color-warn-line: #e8d3a6;
-  --color-critical: #c42730;
-  --color-danger-ink: #b91c1c;
-  --color-danger-bg: #fdecec;
-  --color-danger-line: #f5c2c2;
-  --color-ink: #1d1326;
-  --color-ink-muted: #574a64;
-  --color-ink-faint: #6a5b78;
+  --color-indigo: #f6f8fa;
+  --color-sunken: #f6f8fa;
+  --color-line: #d0d7de;
+  --color-line-strong: #c1c8cf;
+  --color-line-hover: #8c959f;
+  --color-tint: rgb(31 35 40 / 0.04);
+  --color-tint-strong: rgb(31 35 40 / 0.08);
+  --color-signal: #0969da;
+  --color-accent-fill: #1a7f37;
+  --color-violet: #8250df;
+  --color-pink: #bf3989;
+  --color-ok: #1a7f37;
+  --color-ok-bg: #dafbe1;
+  --color-ok-ink: #116329;
+  --color-warn: #9a6700;
+  --color-warn-bg: #fff8c5;
+  --color-warn-line: #d4a72c;
+  --color-critical: #cf222e;
+  --color-danger-ink: #cf222e;
+  --color-danger-bg: #ffebe9;
+  --color-danger-line: #ff818266;
+  --color-ink: #1f2328;
+  --color-ink-muted: #59636e;
+  --color-ink-faint: #636c76;
   --color-on-ink: #ffffff;
-  --mastery-0: rgb(70 40 100 / 0.12); --mastery-1: #e9d5ff; --mastery-2: #c084fc; --mastery-3: #db2777;
-  --heat-0: rgb(70 40 100 / 0.07); --heat-1: #e9d5ff; --heat-2: #c084fc; --heat-3: #9333ea;
-  --shadow-card: 0 1px 2px rgb(60 30 90 / 0.05);
-  --shadow-lift: 0 18px 40px rgb(60 30 90 / 0.14);
-  --glass: rgb(255 255 255 / 0.5);
-  --glass-line: rgb(255 255 255 / 0.7);
-  --backdrop:
-    radial-gradient(40% 50% at 8% 55%, #e9d5ff 0%, transparent 70%),
-    radial-gradient(35% 45% at 95% 45%, #fbcfe8 0%, transparent 70%),
-    radial-gradient(60% 40% at 50% 110%, #ddd6fe 0%, transparent 70%),
-    radial-gradient(50% 35% at 50% -5%, #fce7f3 0%, transparent 70%),
-    linear-gradient(180deg, #f7f1fc, #efe6f8);
+  --color-chrome: #ffffff;
+  --color-m-green: #1a7f37;  --color-m-green-bg: #dafbe1;
+  --color-m-blue: #0969da;   --color-m-blue-bg: #ddf4ff;
+  --color-m-purple: #8250df; --color-m-purple-bg: #fbefff;
+  --color-m-orange: #bc4c00; --color-m-orange-bg: #fff1e5;
+  --color-m-red: #cf222e;    --color-m-red-bg: #ffebe9;
+  --color-m-amber: #9a6700;
+  --mastery-0: #ebedf0; --mastery-1: #9be9a8; --mastery-2: #40c463; --mastery-3: #216e39;
+  --heat-0: #ebedf0; --heat-1: #9be9a8; --heat-2: #40c463; --heat-3: #216e39;
+  --shadow-card: 0 1px 0 rgb(31 35 40 / 0.04);
+  --shadow-lift: 0 3px 12px rgb(31 35 40 / 0.1);
+  --bar-quiet: #ffbe8a;
 }
 
 :root {
@@ -113,36 +115,30 @@
 }
 
 html { background: var(--color-abyss); color: var(--color-ink); }
-body { font-family: var(--font-sans); font-size: 1rem; line-height: 1.6; -webkit-font-smoothing: antialiased; }
-h1, h2, h3 { font-family: var(--font-display); line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance; }
+body { font-family: var(--font-sans); font-size: 0.875rem; line-height: 1.6; -webkit-font-smoothing: antialiased; font-variant-ligatures: none; }
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.2; letter-spacing: -0.01em; text-wrap: balance; }
 p { text-wrap: pretty; }
 
-:focus-visible { outline: 2px solid var(--color-signal); outline-offset: 3px; border-radius: 6px; }
+:focus-visible { outline: 2px solid var(--color-signal); outline-offset: 2px; border-radius: 6px; }
 
-/* Backdrop: soft blurred colour fields behind the glass (drawn, no photo). */
-.layer-bg {
-  position: fixed; inset: -60px; z-index: var(--z-scene); pointer-events: none;
-  background: var(--backdrop); filter: blur(30px);
-}
+/* No backdrop in this design: the page colour is the ground. */
+.layer-bg { display: none; }
 
 @layer components {
-  /* The main glass window and the rail and dock that float beside it. */
-  .glass-window {
-    background: var(--glass);
-    border: 1px solid var(--glass-line);
-    border-radius: 34px;
-    box-shadow: 0 40px 80px -30px rgb(20 0 40 / 0.45);
-  }
-  .chrome { background: var(--color-chrome); border: 1px solid rgb(255 255 255 / 0.1); color: #ffffff; }
-  @supports (backdrop-filter: blur(1px)) {
-    .glass-window { backdrop-filter: blur(28px) saturate(140%); -webkit-backdrop-filter: blur(28px) saturate(140%); }
-    .chrome { backdrop-filter: blur(22px) saturate(140%); -webkit-backdrop-filter: blur(22px) saturate(140%); }
-  }
-  @supports not (backdrop-filter: blur(1px)) {
-    .glass-window { background: #2a1c35; }
-    :root[data-theme="light"] .glass-window { background: #fbf8fd; }
-    .chrome { background: #1e1228; }
-  }
+  .glass-window { background: transparent; }
+
+  /* Sidebar items: a coloured icon chip per module. Night: soft fill, coloured icon. Day: solid colour, white icon. */
+  .side-green { --c: var(--color-m-green); --cb: var(--color-m-green-bg); }
+  .side-blue { --c: var(--color-m-blue); --cb: var(--color-m-blue-bg); }
+  .side-purple { --c: var(--color-m-purple); --cb: var(--color-m-purple-bg); }
+  .side-orange { --c: var(--color-m-orange); --cb: var(--color-m-orange-bg); }
+  .side-red { --c: var(--color-m-red); --cb: var(--color-m-red-bg); }
+  .side-chip { background: var(--cb); color: var(--c); }
+  .side-count { background: var(--cb); color: var(--c); }
+  .side-item.is-on { background: var(--color-tint-strong); }
+  :root[data-theme="light"] .side-chip { background: var(--c); color: #ffffff; }
+  :root[data-theme="light"] .side-item.is-on { background: var(--cb); color: var(--c); }
+  .chrome { background: var(--color-chrome); border-color: var(--color-line); color: var(--color-ink); }
 
   .glass-nav, .glass-panel, .glass-card {
     background: var(--color-midnight);
@@ -152,15 +148,12 @@ p { text-wrap: pretty; }
   .glass-nav { border-radius: 18px; }
   .glass-panel { position: relative; border-radius: var(--radius-panel); }
   .glass-card { border-radius: var(--radius-card); }
-  .glass-hero {
-    background: linear-gradient(90deg, var(--color-tint-strong), transparent 85%);
-    border-left: 2px solid var(--color-signal);
-  }
+  .glass-hero { background: var(--color-midnight); border: 1px solid var(--color-line); border-radius: var(--radius-panel); }
   .glass-modal {
     background: var(--color-solid);
     border: 1px solid var(--color-line-strong);
     border-radius: var(--radius-panel);
-    box-shadow: 0 40px 80px -20px rgb(20 0 40 / 0.5);
+    box-shadow: 0 20px 50px -20px rgb(0 0 0 / 0.5);
   }
   .glass-toast {
     background: var(--color-solid);
@@ -170,10 +163,10 @@ p { text-wrap: pretty; }
   }
 
   /* Tiles that rise in on load and lift on hover. */
-  .rise { animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .rise { animation: rise 0.4s ease-out both; }
   .lift { transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease; }
-  .lift:hover { transform: translateY(-3px); box-shadow: var(--shadow-lift); }
-  @keyframes rise { from { opacity: 0; transform: translateY(12px) scale(0.985); } }
+  .lift:hover { border-color: var(--color-line-hover); box-shadow: var(--shadow-lift); }
+  @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
   .grow-x { transform-origin: left; animation: grow-x 1s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
   @keyframes grow-x { from { transform: scaleX(0); } }
   .grow-y { transform-origin: bottom; animation: grow-y 1s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
@@ -181,7 +174,7 @@ p { text-wrap: pretty; }
   .pulse { animation: pulse 1.6s ease-in-out infinite; }
   @keyframes pulse { 50% { opacity: 0.35; } }
 
-  .scrim { position: fixed; inset: 0; background: rgb(0 0 0 / 0.55); z-index: var(--z-overlay); }
+  .scrim { position: fixed; inset: 0; background: rgb(1 4 9 / 0.6); z-index: var(--z-overlay); }
 
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
@@ -190,8 +183,8 @@ p { text-wrap: pretty; }
   }
   .btn-primary { background: var(--color-ink); color: var(--color-on-ink); font-weight: 600; }
   .btn-primary:hover { background: var(--color-accent-fill); color: #ffffff; }
-  .btn-accent { background: var(--color-accent-fill); color: #ffffff; font-weight: 600; }  /* white on #9333ea: 5.4:1 */
-  .btn-accent:hover { background: #7e22ce; }
+  .btn-accent { background: var(--color-accent-fill); color: #ffffff; font-weight: 600; }
+  .btn-accent:hover { filter: brightness(1.1); }
   .btn-quiet { border: 1px solid var(--color-line-strong); color: var(--color-ink); background: var(--color-tint); }
   .btn-quiet:hover { border-color: var(--color-line-hover); }
   .btn-danger { border: 1px solid var(--color-danger-line); color: var(--color-danger-ink); }

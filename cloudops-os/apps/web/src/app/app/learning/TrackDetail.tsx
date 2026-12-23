@@ -305,7 +305,7 @@ export function TrackDetail({ trackId }: { trackId: string }) {
         <ProgressRing pct={Number(t.progressPct ?? 0)} size={96} label={t.name} />
         <div className="min-w-0 flex-1">
           <p className="text-sm text-ink-muted">{t.category}{t.targetDate ? ` · target ${t.targetDate}` : ""}</p>
-          <h1 className="text-4xl font-semibold">{t.name}</h1>
+          <h1 className="text-2xl font-semibold">{t.name}</h1>
           <p className="text-ink-muted">{`${t.completedResources ?? 0} of ${t.totalResources ?? 0} items · ${t.completedHours ?? 0} of ${t.estimatedHours ?? 0} h`}</p>
         </div>
         <button className="btn btn-primary" onClick={() => setAdding(true)}>Add item</button>

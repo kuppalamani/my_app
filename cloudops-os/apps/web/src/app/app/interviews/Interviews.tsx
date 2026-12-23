@@ -24,7 +24,7 @@ export function Interviews() {
   return (
     <div>
       <p className="text-sm text-ink-muted">{qs.data ? `${due} due today · ${mastered} of ${all.length} mastered${waiting ? ` · ${waiting} result${waiting > 1 ? "s" : ""} pending` : ""}` : "Loading…"}</p>
-      <h1 className="text-4xl font-semibold">Interview vault</h1>
+      <h1 className="text-2xl font-semibold">Interview vault</h1>
       <div role="tablist" aria-label="Interview vault" className="mt-5 inline-flex rounded-xl border border-line p-1">
         {TABS.map(([k, l]) => (
           <button key={k} role="tab" aria-selected={tab === k} onClick={() => router.push(k === "practice" ? "/app/interviews" : `/app/interviews?tab=${k}`)}

@@ -136,7 +136,7 @@ function Overview() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm text-ink-muted">{tracks.data ? `${all.length} tracks · ${inProgress} in progress${stats.data ? ` · ${stats.data.streak}-day streak` : ""}` : "Loading…"}</p>
-          <h1 className="text-4xl font-semibold">Learning</h1>
+          <h1 className="text-2xl font-semibold">Learning</h1>
         </div>
         <button className="btn btn-primary" onClick={() => setAdding(true)}>Add track</button>
       </div>

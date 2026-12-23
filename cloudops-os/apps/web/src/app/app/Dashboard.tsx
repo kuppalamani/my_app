@@ -3,42 +3,27 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { dayInTz, goalProgress, isDue, nextShift, shiftHours, shortServiceName } from "@cloudops/core";
+import { INTERVIEW_CATEGORY_LABEL, dayInTz, goalProgress, isDue, masteryOf, nextShift, shortServiceName } from "@cloudops/core";
 import { api, type Rec } from "@/lib/api";
-import { Icon } from "@/components/app/icons";
 
 const TZ = "Asia/Kolkata";
 const WEEK_TARGET_H = 10;
+const DAY_TARGET_H = WEEK_TARGET_H / 7;
+const SPAN_H = 14; // the timeline shows 14 hours
 type Shift = Rec & { date: string; status: string; shift?: string; startTime?: string; endTime?: string };
 
-/** Counts up from 0 once data is ready; shows the final value at once with Reduce Motion on. */
-function useCountUp(target: number, ready: boolean, ms = 1200) {
-  const [v, setV] = useState(0);
-  useEffect(() => {
-    if (!ready) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setV(target); return; }
-    let raf = 0;
-    const start = performance.now();
-    const step = (t: number) => { const k = Math.min(1, (t - start) / ms); setV(target * (1 - Math.pow(1 - k, 3))); if (k < 1) raf = requestAnimationFrame(step); };
-    raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
-  }, [target, ready, ms]);
-  return v;
-}
-
-const tile = "glass-card lift rise rounded-[26px] p-5";
-const delay = (s: number) => ({ animationDelay: `${s}s` });
-const Skeleton = ({ h = "h-24" }: { h?: string }) => <div className={`skeleton mt-4 w-full ${h}`} />;
-const Toggle = ({ on }: { on: boolean }) => (
-  <span aria-hidden className={`relative inline-block h-6 w-10 shrink-0 rounded-full transition-colors ${on ? "bg-[#a855f7]" : "bg-tint-strong"}`}>
-    <span className={`absolute top-[3px] h-[18px] w-[18px] rounded-full bg-white shadow transition-[left] ${on ? "left-[19px]" : "left-[3px]"}`} />
-  </span>
+const pane = "glass-panel rise flex flex-col gap-2.5 p-4";
+const PaneTitle = ({ id, dot, n, children }: { id: string; dot: string; n: number; children: React.ReactNode }) => (
+  <h2 id={id} className="text-[13px] font-medium text-ink-muted"><span aria-hidden style={{ color: dot }}>●</span> [{n}] {children}</h2>
 );
-const fmtIn = (mins: number) => (mins >= 60 ? `${Math.floor(mins / 60)} h ${mins % 60} min` : `${mins} min`);
-const timeOf = (iso: string) => new Date(iso).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: TZ });
+const Skeleton = ({ h = "h-24" }: { h?: string }) => <div className={`skeleton w-full ${h}`} />;
+const hhmm = (d: Date) => d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: TZ });
+const hourOf = (d: Date) => Number(d.toLocaleString("en-GB", { hour: "2-digit", hour12: false, timeZone: TZ })) % 24;
+const MASTERY_LEVEL = { new: 0, learning: 1, strong: 2, mastered: 3 } as const;
 
 export function Dashboard() {
   const roster = useQuery({ queryKey: ["roster"], queryFn: async () => (await api.listAll("roster")) as Shift[] });
+  const tasks = useQuery({ queryKey: ["tasks"], queryFn: () => api.listAll("tasks") });
   const tracks = useQuery({ queryKey: ["learning-tracks"], queryFn: () => api.listAll("learning-tracks") });
   const stats = useQuery({ queryKey: ["learning-stats", "all"], queryFn: () => api.learning.stats() });
   const logs = useQuery({ queryKey: ["learning-activity"], queryFn: () => api.list("learning-activity", { limit: "20" }) });
@@ -47,192 +32,196 @@ export function Dashboard() {
   const questions = useQuery({ queryKey: ["interview-questions"], queryFn: () => api.listAll("interview-questions") });
   const finops = useQuery({ queryKey: ["finops"], queryFn: api.finops.summary });
   const posts = useQuery({ queryKey: ["social-posts"], queryFn: () => api.listAll("social-posts") });
-  const prefs = useQuery({ queryKey: ["notification-preferences"], queryFn: () => api.list("notification-preferences", { limit: "1" }) });
-  const sent = useQuery({ queryKey: ["notification-log"], queryFn: () => api.list("notification-log", { limit: "10" }) });
 
-  const now = new Date();
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => { const t = setInterval(() => setNow(new Date()), 60_000); return () => clearInterval(t); }, []);
   const today = dayInTz(now, TZ);
-  const dayOfWeek = ((new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7) + 1; // Mon = 1
+  const tomorrow = dayInTz(new Date(now.getTime() + 86400000), TZ);
 
-  // Learning goal gauge
+  // [1] Tonight: a 14-hour window starting on the even hour at or before two hours ago.
+  const startH = Math.floor(((hourOf(now) - 2 + 24) % 24) / 2) * 2;
+  const winStart = useMemo(() => {
+    const d = new Date(now); d.setMinutes(0, 0, 0);
+    while (hourOf(d) !== startH) d.setTime(d.getTime() - 3600000);
+    return d.getTime();
+  }, [now, startH]);
+  const pos = (t: number) => Math.max(0, Math.min(100, ((t - winStart) / (SPAN_H * 3600000)) * 100));
+  const up = nextShift(roster.data ?? [], now);
+  const shiftBar = up && up.start.getTime() < winStart + SPAN_H * 3600000 ? { left: pos(up.start.getTime()), right: pos(up.end.getTime()) } : null;
+  const plans = (tasks.data ?? [])
+    .filter((t) => t.status !== "done" && t.dueTime && (t.dueDate === today || t.dueDate === tomorrow))
+    .map((t) => {
+      const at = new Date(`${t.dueDate}T${t.dueTime}:00+05:30`).getTime();
+      return { id: t.id, at, time: String(t.dueTime), text: String(t.title) };
+    })
+    .filter((p) => p.at >= winStart && p.at <= winStart + SPAN_H * 3600000);
+  const rows = [
+    ...(up ? [{ id: "start", at: up.start.getTime(), time: hhmm(up.start), tag: "shift", ink: "var(--color-m-blue)", text: `${up.inProgress ? "started" : "starts"} · ${String(up.shift.shift ?? "shift").replace(/_/g, " ")}` },
+      { id: "end", at: up.end.getTime(), time: hhmm(up.end), tag: "worklog", ink: "var(--color-ink-muted)", text: "shift ends · log your work" }] : []),
+    ...plans.map((p) => ({ ...p, tag: "plan", ink: "var(--color-m-amber)" })),
+  ].filter((r) => r.at >= winStart && r.at <= winStart + SPAN_H * 3600000).sort((a, b) => a.at - b.at);
+  const ticks = Array.from({ length: SPAN_H / 2 + 1 }, (_, i) => ({ left: (i * 2 / SPAN_H) * 100, label: String((startH + i * 2) % 24).padStart(2, "0") }));
+
+  // [2] This week: learning hours per day against the daily target, plus three progress bars.
+  const days = (stats.data?.week ?? []) as Array<{ date: string; label: string; minutes: number; future: boolean }>;
   const weekHours = (stats.data?.weekMinutes ?? 0) / 60;
-  const pct = Math.min(100, (weekHours / WEEK_TARGET_H) * 100);
-  const pace = (weekHours / dayOfWeek) * 7;
-  const [showPace, setShowPace] = useState(true);
-  const shownPct = useCountUp(pct, stats.isSuccess);
-  const ARC = 377;
-
-  // Now learning: the most recently studied active track, and its next open item
+  const topH = Math.max(DAY_TARGET_H * 1.6, ...days.map((d) => d.minutes / 60));
+  const due = (questions.data ?? []).filter((q) => isDue(q as never, today)).length;
+  const reviewedToday = (questions.data ?? []).filter((q) => String(q.lastReviewedAt ?? "").slice(0, 10) === today).length;
+  const activeGoals = (goals.data ?? []).filter((g) => g.status === "in_progress" || g.status === "not_started");
+  const avgGoal = activeGoals.length ? activeGoals.reduce((a, g) => a + goalProgress((milestones.data ?? []).filter((m) => m.goalId === g.id) as unknown as Array<{ status: string }>), 0) / activeGoals.length : 0;
   const active = (tracks.data ?? []).filter((t) => t.status === "in_progress");
   const recentTrackId = (logs.data?.items ?? []).map((l) => String(l.trackId)).find((id) => active.some((t) => t.id === id));
   const focus = active.find((t) => t.id === recentTrackId) ?? active[0];
-  const resources = useQuery({ queryKey: ["learning-resources", focus?.id], enabled: !!focus, queryFn: () => api.listAll("learning-resources", { parentId: focus!.id }) });
-  const open = useMemo(() => [...(resources.data ?? [])].filter((r) => r.status !== "locked").sort((a, b) => Number(a.order) - Number(b.order)), [resources.data]);
-  const firstOpen = Math.max(0, open.findIndex((r) => r.status !== "completed"));
-  const [pick, setPick] = useState<number | null>(null);
-  const idx = Math.min(pick ?? firstOpen, Math.max(0, open.length - 1));
-  const item = open[idx];
-  const itemNo = item ? (resources.data ?? []).filter((r) => Number(r.order) <= Number(item.order)).length : 0;
+  const bars = [
+    { name: "learning", value: weekHours.toFixed(1), of: `of ${WEEK_TARGET_H}h`, pct: (weekHours / WEEK_TARGET_H) * 100, c: "var(--color-m-green)", href: "/app/learning" },
+    { name: "practice", value: String(reviewedToday), of: `of ${due + reviewedToday} cards today`, pct: due + reviewedToday ? (reviewedToday / (due + reviewedToday)) * 100 : 100, c: "var(--color-m-blue)", href: "/app/interviews" },
+    { name: "goals", value: `${Math.round(avgGoal)}%`, of: "avg progress", pct: avgGoal, c: "var(--color-m-red)", href: "/app/goals" },
+  ];
 
-  // Shifts
-  const byDate = useMemo(() => new Map((roster.data ?? []).map((s) => [s.date, s])), [roster.data]);
-  const up = nextShift(roster.data ?? [], now);
-  const minsToStart = up ? Math.max(0, Math.round((up.start.getTime() - now.getTime()) / 60000)) : 0;
-  const startHour = up ? Number((up.shift.startTime ?? "09:00").slice(0, 2)) : 12;
-  const night = startHour >= 18 || startHour < 5;
-  const week = Array.from({ length: 7 }, (_, i) => {
-    const x = new Date(`${today}T00:00:00Z`); x.setUTCDate(x.getUTCDate() - (dayOfWeek - 1) + i);
-    const date = x.toISOString().slice(0, 10); const s = byDate.get(date);
-    return { date, d: x.toLocaleDateString("en-IN", { weekday: "narrow", timeZone: "UTC" }), on: !!s && (s.status === "working" || s.status === "on_call"), h: s ? shiftHours(s) : 0 };
-  });
-  const weekShiftHours = Math.round(week.reduce((a, w) => a + w.h, 0));
+  // [3] Interview mastery by category, 0–100.
+  const mastery = useMemo(() => {
+    const by = new Map<string, number[]>();
+    for (const q of questions.data ?? []) { const k = String(q.category ?? "other"); by.set(k, [...(by.get(k) ?? []), MASTERY_LEVEL[masteryOf(q as never)]]); }
+    return [...by.entries()].map(([k, v]) => ({ k, label: (INTERVIEW_CATEGORY_LABEL[k] ?? k).toLowerCase(), pct: Math.round((v.reduce((a, b) => a + b, 0) / (v.length * 3)) * 100), n: v.length }))
+      .sort((a, b) => b.pct - a.pct || b.n - a.n).slice(0, 7);
+  }, [questions.data]);
 
-  // Alerts
-  const pref = prefs.data?.items[0];
-  const alertsOn = !!pref && !!pref.whatsappNumber && !!pref.whatsappOptInAt;
-  const lastSent = (sent.data?.items ?? []).find((x) => ["sent", "delivered", "read"].includes(String(x.status)));
-
-  // Interviews, goals, content
-  const due = (questions.data ?? []).filter((q) => isDue(q as never, today)).length;
-  const dueShown = useCountUp(due, questions.isSuccess);
-  const activeGoals = (goals.data ?? []).filter((g) => g.status === "in_progress" || g.status === "not_started");
-  const avgGoal = activeGoals.length ? activeGoals.reduce((a, g) => a + goalProgress((milestones.data ?? []).filter((m) => m.goalId === g.id) as unknown as Array<{ status: string }>), 0) / activeGoals.length : 0;
-  const weekEnd = week[6]!.date;
-  const scheduled = (posts.data ?? []).filter((p) => p.status === "scheduled" && p.scheduledAt && String(p.scheduledAt).slice(0, 10) >= today && String(p.scheduledAt).slice(0, 10) <= weekEnd)
-    .sort((a, b) => String(a.scheduledAt).localeCompare(String(b.scheduledAt)));
-  const liveToday = scheduled.some((p) => String(p.scheduledAt).slice(0, 10) === today);
-
-  // FinOps
+  // [4] FinOps: cost per day this month.
   const s = finops.data?.summary ?? null;
-  const spend = useCountUp(s?.mtd ?? 0, finops.isSuccess);
-  const dialAngle = s ? Math.min(1, s.budget ? s.budget.usedPct : s.mtd / Math.max(1, s.forecast)) : 0;
+  const daily = s?.daily ?? [];
+  const maxDay = Math.max(0.01, ...daily.map((d) => d.total));
+  const spikeDates = new Set((s?.spikes ?? []).map((x) => x.date));
 
-  const failed = [roster, tracks, goals, questions].find((q) => q.isError);
+  // [5] Content pipeline.
+  const STAGES: Array<[string, string]> = [["idea", "ideas"], ["draft", "drafts"], ["review", "review"], ["scheduled", "scheduled"], ["published", "published"]];
+  const counts = STAGES.map(([k, label]) => ({ k, label, n: (posts.data ?? []).filter((p) => p.status === k || (k === "scheduled" && p.status === "approved")).length }));
+  const maxCount = Math.max(1, ...counts.map((c) => c.n));
+
+  const failed = [roster, tasks, stats, questions, finops].find((q) => q.isError);
 
   return (
-    <div className="grid gap-3.5">
-      {failed && <p role="alert" className="glass-card p-3 text-sm text-danger-ink">Some tiles could not load: {(failed.error as Error).message} <button className="underline" onClick={() => failed.refetch()}>Retry</button></p>}
+    <div className="grid gap-3">
+      {failed && <p role="alert" className="glass-card p-3 text-sm text-danger-ink">Some panes could not load: {(failed.error as Error).message} <button className="underline" onClick={() => failed.refetch()}>retry</button></p>}
 
-      <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-12">
-        {/* Learning goal */}
-        <section className={`${tile} flex flex-col lg:col-span-5`} style={delay(0.02)} aria-labelledby="lg-h">
-          <div className="flex items-start justify-between gap-3">
-            <div><h2 id="lg-h" className="font-display text-base font-semibold">Learning goal</h2><p className="text-xs text-ink-muted">This week · {WEEK_TARGET_H} h target</p></div>
-            <button type="button" onClick={() => setShowPace((v) => !v)} aria-pressed={showPace} className="flex min-h-11 items-center gap-2 text-xs text-ink-muted">Pace <Toggle on={showPace} /></button>
-          </div>
-          <div className="relative mx-auto mt-1 h-[176px] w-full max-w-[280px]">
-            <svg viewBox="0 0 240 160" className="h-full w-full" role="img" aria-label={`${Math.round(pct)} percent of this week's ${WEEK_TARGET_H} hour learning goal`}>
-              <defs><linearGradient id="arc" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#a855f7" /><stop offset=".55" stopColor="#d946ef" /><stop offset="1" stopColor="#ec4899" /></linearGradient></defs>
-              <path d="M40 140 A80 80 0 1 1 200 140" fill="none" stroke="var(--color-tint-strong)" strokeWidth="12" strokeLinecap="round" />
-              <path d="M40 140 A80 80 0 1 1 200 140" fill="none" stroke="url(#arc)" strokeWidth="12" strokeLinecap="round" strokeDasharray={`${(ARC * shownPct) / 100} ${ARC}`} />
-            </svg>
-            <div className="absolute inset-x-0 top-[84px] text-center">
-              <p className="text-[10px] tracking-[0.12em] text-ink-muted">{pct >= 100 ? "DONE" : pace >= WEEK_TARGET_H ? "ON TRACK" : "BEHIND"}</p>
-              <p className="font-display text-[44px] font-semibold leading-none tabular-nums">{Math.round(shownPct)}<span className="text-2xl">%</span></p>
-              <p className="mt-1 text-xs text-ink-muted">{weekHours.toFixed(1)} h of {WEEK_TARGET_H} h</p>
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
+        {/* [1] Tonight */}
+        <section className={`${pane} lg:col-span-7`} aria-labelledby="p1">
+          <PaneTitle id="p1" n={1} dot="var(--color-m-green)">{up?.inProgress ? "on shift now" : "next 14 hours"} · roster + plans</PaneTitle>
+          {roster.isLoading ? <Skeleton h="h-[74px]" /> : (
+            <div className="relative h-[74px]" role="img" aria-label={`Timeline from ${ticks[0]!.label}:00 for 14 hours${up ? `, shift ${hhmm(up.start)} to ${hhmm(up.end)}` : ", no shift"}, now ${hhmm(now)}`}>
+              {ticks.map((t) => (
+                <span key={t.left}>
+                  <span className="absolute bottom-[18px] top-0 border-l border-dashed border-line" style={{ left: `${t.left}%` }} />
+                  <span className="absolute bottom-0 -translate-x-1/2 text-[11px] text-ink-faint" style={{ left: `${t.left}%` }}>{t.label}</span>
+                </span>
+              ))}
+              {shiftBar && (
+                <span className="absolute top-6 flex h-6 items-center overflow-hidden whitespace-nowrap rounded-[5px] border border-ok bg-ok-bg px-2 text-[11px] font-bold text-ok"
+                  style={{ left: `${shiftBar.left}%`, width: `${Math.max(2, shiftBar.right - shiftBar.left)}%` }}>
+                  {String(up!.shift.shift ?? "shift").toUpperCase()} {hhmm(up!.start)}→{hhmm(up!.end)}
+                </span>
+              )}
+              {plans.map((p) => <span key={p.id} className="absolute top-1.5 -ml-[5px] h-2.5 w-2.5 rounded-full bg-m-amber" style={{ left: `${pos(p.at)}%` }} />)}
+              <span className="absolute bottom-[18px] top-0 border-l-2 border-signal" style={{ left: `${pos(now.getTime())}%` }} />
             </div>
-          </div>
-          <p className={`mx-auto -mt-1 rounded-full bg-ok-bg px-2.5 py-0.5 text-[11px] text-ok-ink transition-opacity ${showPace && stats.isSuccess ? "opacity-100" : "opacity-0"}`} aria-hidden={!showPace}>At this pace: {pace.toFixed(1)} h by Sunday</p>
-          <div className="mt-auto grid grid-cols-3 gap-2.5 pt-2">
-            <Link href={focus ? `/app/learning?track=${focus.id}` : "/app/learning"} className="rounded-[20px] bg-accent-fill px-2 py-4 text-center text-xs font-semibold text-white transition-opacity hover:opacity-90"><Icon name="clock" size={18} className="mx-auto mb-1.5" />Log time</Link>
-            <Link href="/app/interviews" className="rounded-[20px] bg-tint px-2 py-4 text-center text-xs hover:bg-tint-strong"><Icon name="/app/interviews" size={18} className="mx-auto mb-1.5" />Practise</Link>
-            <Link href="/app/roster" className="rounded-[20px] bg-tint px-2 py-4 text-center text-xs hover:bg-tint-strong"><Icon name="/app/roster" size={18} className="mx-auto mb-1.5" />Roster</Link>
-          </div>
-        </section>
-
-        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:col-span-7">
-          {/* Now learning */}
-          <section className={`${tile} flex flex-wrap items-center gap-4 p-3.5 sm:col-span-2`} style={delay(0.08)} aria-labelledby="nl-h">
-            <div aria-hidden className="relative flex h-[130px] w-[150px] shrink-0 items-center justify-center rounded-[20px] font-display text-3xl font-bold text-white" style={{ background: "radial-gradient(80% 80% at 30% 20%, #ec4899, transparent 60%), radial-gradient(70% 70% at 80% 90%, #a855f7, transparent 60%), #3b1a5e" }}>
-              {tracks.isLoading ? "" : String(focus?.name ?? "Learn").split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase()}
-              {item && <span className="absolute bottom-2 left-2.5 rounded-md bg-black/35 px-1.5 py-0.5 text-[9px] font-semibold tracking-[0.08em]">ITEM {itemNo} OF {resources.data?.length ?? 0}</span>}
-            </div>
-            <div className="min-w-0 flex-[1_1_220px]">
-              <p className="text-[11px] text-ink-muted">Now learning · <span className="text-ok">●</span> {tracks.isLoading ? "…" : focus?.name ?? "No active track"}</p>
-              <h2 id="nl-h" className="mt-1 truncate font-display text-lg font-semibold leading-snug">{tracks.isLoading || resources.isLoading ? <span className="skeleton inline-block h-5 w-48 align-middle" /> : item?.title ?? (focus ? "All caught up on this track" : "Start a learning track")}</h2>
-              <p className="truncate text-xs text-ink-muted">{item ? `${String(item.kind).replace(/_/g, " ")}${item.totalMinutes ? ` · ${item.totalMinutes} min` : ""}${item.practiceTask ? " · practice task waiting" : ""}` : "Pick a track on the Learning screen."}</p>
-              <div className="mt-3 flex items-center gap-3">
-                <button type="button" aria-label="Previous item" disabled={idx <= 0} onClick={() => setPick(Math.max(0, idx - 1))} className="flex h-9 w-9 items-center justify-center rounded-full text-ink-muted hover:bg-tint disabled:opacity-40"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M6 5h2v14H6zM20 5v14L9 12z" /></svg></button>
-                <Link href={focus ? `/app/learning?track=${focus.id}` : "/app/learning"} aria-label={item ? `Open ${item.title}` : "Open learning"} className="flex h-12 w-12 items-center justify-center rounded-full bg-ink text-on-ink transition-transform hover:scale-105"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M7 4l13 8-13 8z" /></svg></Link>
-                <button type="button" aria-label="Next item" disabled={idx >= open.length - 1} onClick={() => setPick(Math.min(open.length - 1, idx + 1))} className="flex h-9 w-9 items-center justify-center rounded-full text-ink-muted hover:bg-tint disabled:opacity-40"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M16 5h2v14h-2zM4 5v14l11-7z" /></svg></button>
-              </div>
-            </div>
-            {focus && (
-              <div className="hidden flex-col items-center gap-2 pr-2 sm:flex" role="img" aria-label={`Track ${Math.round(Number(focus.progressPct ?? 0))} percent complete`}>
-                <div className="relative h-24 w-1.5 rounded-full bg-tint-strong"><div className="grow-y absolute bottom-0 w-full rounded-full bg-ink" style={{ height: `${Math.max(4, Number(focus.progressPct ?? 0))}%` }} /></div>
-                <span className="text-[11px] text-ink-muted">{Math.round(Number(focus.progressPct ?? 0))}%</span>
-              </div>
-            )}
-          </section>
-
-          {/* Shift alerts */}
-          <Link href="/app/notifications" className={`${tile} flex min-h-[180px] flex-col ${alertsOn ? "!border-transparent !bg-gradient-to-br !from-[#67e8f9] !to-[#22d3ee] text-[#082f3a]" : ""}`} style={delay(0.14)}>
-            <span className="flex items-start justify-between gap-2">
-              <span><span className="block font-display text-base font-semibold">Shift alerts</span><span className={`block text-xs ${alertsOn ? "opacity-80" : "text-ink-muted"}`}>WhatsApp · {pref ? `daily ${String(pref.briefingTime ?? "21:00")}` : "not set up"}</span></span>
-              <Toggle on={alertsOn} />
-            </span>
-            <span aria-hidden className="flex flex-1 items-center justify-center py-2"><span className="relative block h-12 w-16 rounded-[10px] bg-white/90 shadow-lg"><svg viewBox="0 0 64 48" className="h-full w-full"><path d="M4 6l28 20L60 6" fill="none" stroke="#0891b2" strokeWidth="3" /></svg></span></span>
-            <span className="text-xs font-semibold">{prefs.isLoading ? "Loading…" : alertsOn ? (lastSent ? `On · last sent ${timeOf(String(lastSent.createdAt))}` : "On · nothing sent yet") : "Off · tap to finish setup"}</span>
-          </Link>
-
-          {/* AWS spend */}
-          <Link href="/app/finops" className={`${tile} flex min-h-[180px] flex-col`} style={delay(0.2)}>
-            <span className="flex justify-between"><span><span className="block font-display text-base font-semibold">AWS spend</span><span className="block text-xs text-ink-muted">{s?.isSampleData ? "Sample until connected" : s ? `${s.monthLabel}` : "FinOps"}</span></span>{!!s?.spikes.length && <span className="pulse mt-1.5 h-2 w-2 rounded-full bg-pink" />}</span>
-            {finops.isLoading ? <Skeleton h="h-16" /> : (
-              <span className="flex flex-1 items-center gap-4">
-                <svg viewBox="0 0 64 64" width="64" height="64" aria-hidden><circle cx="32" cy="32" r="26" fill="var(--color-tint)" stroke="var(--color-line-strong)" /><path d="M14 42a20 20 0 0 1 36 0" fill="none" stroke="var(--color-tint-strong)" strokeWidth="4" strokeLinecap="round" /><path d="M14 42a20 20 0 0 1 36 0" fill="none" stroke="url(#arc)" strokeWidth="4" strokeLinecap="round" strokeDasharray={`${57 * dialAngle} 57`} /><path d="M32 38l10-11" stroke="currentColor" strokeWidth="3" strokeLinecap="round" transform={`rotate(${-90 + dialAngle * 180 - 48} 32 38)`} /></svg>
-                <span><span className="block font-display text-[28px] font-semibold leading-none tabular-nums">${spend.toFixed(2)}</span><span className="mt-1 block text-xs text-ink-muted">this month{s?.spikes[0] && <> · <span className="text-violet">{shortServiceName(s.spikes[0].service)} spike</span></>}</span></span>
-              </span>
-            )}
-            <span className="text-xs font-semibold text-signal">Open FinOps →</span>
-          </Link>
-        </div>
-
-        {/* Next shift */}
-        <section className={`${tile} flex flex-wrap items-center gap-4 lg:col-span-5`} style={delay(0.26)} aria-labelledby="ns-h">
-          <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden>{night ? <><path d="M30 8a16 16 0 1 0 10 28A14 14 0 0 1 30 8z" fill="#e9d5ff" /><circle cx="36" cy="12" r="2" fill="currentColor" /><circle cx="42" cy="22" r="1.4" fill="currentColor" /></> : <><circle cx="24" cy="24" r="9" fill="#fbcfe8" /><path d="M24 6v5M24 37v5M6 24h5M37 24h5M11 11l3.5 3.5M33.5 33.5L37 37M11 37l3.5-3.5M33.5 14.5L37 11" stroke="#f9a8d4" strokeWidth="2.5" strokeLinecap="round" /></>}</svg>
-          <div className="min-w-0 flex-[1_1_160px]">
-            <h2 id="ns-h" className="sr-only">Next shift</h2>
-            {roster.isLoading ? <Skeleton h="h-10" /> : up ? (
-              <>
-                <p className="font-display text-[30px] font-semibold leading-none tabular-nums">{up.shift.startTime} <span className="font-sans text-[15px] font-medium text-ink-muted">/ {up.shift.endTime}</span></p>
-                <p className="mt-1 text-xs text-ink-muted">{up.inProgress ? "On shift now" : `${night ? "Night" : "Day"} shift ${up.shift.date === today ? "today" : new Date(`${up.shift.date}T00:00:00Z`).toLocaleDateString("en-IN", { weekday: "long", timeZone: "UTC" })} · starts in ${fmtIn(minsToStart)}`}</p>
-              </>
-            ) : <p className="text-sm text-ink-muted">No shift coming up. <Link href="/app/roster" className="text-signal hover:underline">Add your roster</Link></p>}
-          </div>
-          <Link href="/app/roster" className="flex items-end gap-1.5" aria-label={`This week: ${week.filter((w) => w.on).length} shifts, ${weekShiftHours} hours`}>
-            {week.map((w) => (
-              <span key={w.date} className="flex flex-col items-center gap-1">
-                <span className={`block w-2.5 rounded-full ${w.on ? "bg-[#a855f7]" : "bg-tint-strong"} ${w.date === today ? "ring-2 ring-ink/50" : ""}`} style={{ height: w.on ? 28 : 10 }} />
-                <span className="text-[10px] text-ink-muted">{w.d}</span>
-              </span>
+          )}
+          <ul className="text-[13px]">
+            {rows.map((r) => (
+              <li key={r.id} className="grid grid-cols-[52px_76px_minmax(0,1fr)] gap-2.5 border-t border-line py-1.5 sm:grid-cols-[56px_96px_minmax(0,1fr)]">
+                <span className="text-signal">{r.time}</span><span className="font-bold" style={{ color: r.ink }}>{r.tag}</span><span className="min-w-0 truncate">{r.text}</span>
+              </li>
             ))}
-          </Link>
+            {!roster.isLoading && !rows.length && <li className="border-t border-line py-2 text-ink-muted">Nothing in the next 14 hours. <Link href="/app/roster" className="text-signal hover:underline">Add a shift or plan</Link></li>}
+          </ul>
         </section>
 
-        <div className="grid grid-cols-2 gap-3.5 lg:col-span-7 lg:grid-cols-[1fr_1fr_2fr]">
-          {/* Interview cards due */}
-          <Link href="/app/interviews" className={`${tile} flex min-h-[130px] flex-col justify-between ${due ? "!border-transparent !bg-accent-fill text-white" : ""}`} style={delay(0.32)}>
-            <span className="flex items-center justify-between text-[13px] font-semibold">Cards due <Icon name="/app/interviews" size={16} /></span>
-            <span><span className="block font-display text-[30px] font-semibold leading-none tabular-nums">{questions.isLoading ? "–" : Math.round(dueShown)}</span><span className={`text-xs ${due ? "text-white/85" : "text-ink-muted"}`}>{questions.isLoading ? "Loading" : due ? "Practise now" : "All reviewed"}</span></span>
-          </Link>
-          {/* Goals */}
-          <Link href="/app/goals" className={`${tile} flex min-h-[130px] flex-col justify-between`} style={delay(0.36)}>
-            <span className="flex items-center justify-between text-[13px] font-semibold">Goals <Icon name="/app/goals" size={16} /></span>
-            <span><span className="block font-display text-[30px] font-semibold leading-none tabular-nums">{goals.isLoading ? "–" : activeGoals.length}</span><span className="text-xs text-ink-muted">{goals.isLoading ? "Loading" : `active · ${Math.round(avgGoal)}% avg`}</span></span>
-          </Link>
-          {/* Content this week */}
-          <Link href="/app/social" className="glass-card lift rise relative col-span-2 min-h-[130px] overflow-hidden rounded-[26px] !border-transparent bg-[radial-gradient(120%_120%_at_80%_100%,#3b1a5e,#140d1a)] p-4 text-white lg:col-span-1" style={delay(0.4)}>
-            <span className="text-[11px] font-semibold text-[#f9a8d4]">{liveToday ? <><span className="pulse">●</span> LIVE TODAY</> : "THIS WEEK"}</span>
-            <span aria-hidden className="absolute left-[38%] top-[30%] h-2.5 w-2.5 rounded-full bg-[#22d3ee] shadow-[0_0_16px_#22d3ee]" />
-            <span aria-hidden className="absolute left-[62%] top-[58%] h-2 w-2 rounded-full bg-[#ec4899] shadow-[0_0_14px_#ec4899]" />
-            <span aria-hidden className="absolute left-[24%] top-[70%] h-[7px] w-[7px] rounded-full bg-[#f9a8d4] shadow-[0_0_12px_#f9a8d4]" />
-            <span className="absolute bottom-3.5 right-4 max-w-[70%] text-right">
-              <span className="block font-display text-[30px] font-semibold leading-none">{posts.isLoading ? "–" : String(scheduled.length).padStart(2, "0")}</span>
-              <span className="block truncate text-[11px] text-[#d8cbe4]">{scheduled[0] ? `Next: ${String(scheduled[0].caption ?? "").split("\n")[0]}` : "posts scheduled"}</span>
-            </span>
-          </Link>
-        </div>
+        {/* [2] This week */}
+        <section className={`${pane} lg:col-span-5`} aria-labelledby="p2">
+          <PaneTitle id="p2" n={2} dot="var(--color-m-blue)">this week</PaneTitle>
+          {stats.isLoading ? <Skeleton h="h-[170px]" /> : (
+            <div className="flex flex-col gap-4 sm:flex-row">
+              <div className="min-w-0 flex-[1.3]">
+                <div className="relative flex h-[150px] items-end gap-1.5 border-b border-line" role="img"
+                  aria-label={`Learning hours per day: ${days.filter((d) => !d.future).map((d) => `${d.label} ${(d.minutes / 60).toFixed(1)}`).join(", ")}. Target ${DAY_TARGET_H.toFixed(1)} a day`}>
+                  <span className="absolute inset-x-0 border-t-2 border-dashed border-m-amber" style={{ bottom: `${(DAY_TARGET_H / topH) * 130}px` }} />
+                  <span className="absolute right-0 -mb-4 text-[10px] font-bold text-m-amber" style={{ bottom: `${(DAY_TARGET_H / topH) * 130}px` }}>target {DAY_TARGET_H.toFixed(1)}h</span>
+                  {days.map((d) => {
+                    const h = d.minutes / 60;
+                    return (
+                      <span key={d.date} className="grow-y relative flex-1 rounded-t-md rounded-b-sm"
+                        style={{ height: `${Math.max(4, (h / topH) * 130)}px`, background: h ? (h >= DAY_TARGET_H ? "var(--color-m-green)" : "color-mix(in srgb, var(--color-m-green) 45%, var(--color-midnight))") : "var(--color-tint-strong)" }}>
+                        {h > 0 && <span className="absolute -inset-x-1 -top-4 text-center text-[10px] font-bold">{h.toFixed(1)}</span>}
+                      </span>
+                    );
+                  })}
+                </div>
+                <div className="mt-1.5 flex gap-1.5">{days.map((d) => <span key={d.date} className={`flex-1 text-center text-[11px] ${d.date === today ? "font-bold text-ink" : "text-ink-faint"}`}>{d.label}</span>)}</div>
+              </div>
+              <ul className="flex flex-1 flex-col justify-center gap-3">
+                {bars.map((b) => (
+                  <li key={b.name}>
+                    <Link href={b.href} className="block rounded-md hover:bg-tint">
+                      <span className="block text-[11px] font-bold" style={{ color: b.c }}>{b.name}</span>
+                      <span className="block text-lg font-bold leading-tight">{b.value}<span className="text-[11px] font-normal text-ink-muted"> {b.of}</span></span>
+                      <span className="mt-1 block h-1.5 rounded-full bg-tint-strong"><span className="grow-x block h-full rounded-full" style={{ width: `${Math.min(100, Math.max(2, b.pct))}%`, background: b.c }} /></span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          <p className="truncate text-[13px] text-ink-muted">now: {focus ? <Link href={`/app/learning?track=${focus.id}`} className="text-ink hover:underline">{String(focus.name).toLowerCase().replace(/\s+/g, "-")}</Link> : <Link href="/app/learning" className="text-signal hover:underline">pick a track</Link>}</p>
+        </section>
+
+        {/* [3] Interview mastery */}
+        <section className={`${pane} lg:col-span-4`} aria-labelledby="p3">
+          <PaneTitle id="p3" n={3} dot="var(--color-m-blue)">interview · mastery %</PaneTitle>
+          {questions.isLoading ? <Skeleton h="h-40" /> : mastery.length ? (
+            <ul className="grid gap-1.5 text-[13px]">
+              {mastery.map((m) => (
+                <li key={m.k} className="grid grid-cols-[minmax(0,104px)_minmax(0,1fr)_38px] items-center gap-2">
+                  <span className="truncate">{m.label}</span>
+                  <span className="h-2.5 rounded-sm bg-tint-strong"><span className="grow-x block h-full rounded-sm bg-m-blue" style={{ width: `${Math.max(2, m.pct)}%` }} /></span>
+                  <span className="text-right text-ink-muted">{m.pct}%</span>
+                </li>
+              ))}
+            </ul>
+          ) : <p className="text-[13px] text-ink-muted">No questions yet.</p>}
+          <Link href="/app/interviews" className="mt-auto text-[13px] font-bold text-m-amber hover:underline">{due ? `${due} due · run practise` : "all reviewed"}</Link>
+        </section>
+
+        {/* [4] FinOps */}
+        <section className={`${pane} lg:col-span-5`} aria-labelledby="p4">
+          <PaneTitle id="p4" n={4} dot="var(--color-m-orange)">finops · cost per day{s ? `, ${s.monthLabel.toLowerCase()}` : ""}</PaneTitle>
+          {finops.isLoading ? <Skeleton h="h-[130px]" /> : (
+            <div className="flex h-[130px] items-end gap-[3px] border-b border-line" role="img" aria-label={`Daily AWS cost this month${s?.spikes[0] ? `, spike of $${s.spikes[0].amount} on ${s.spikes[0].date}` : ""}`}>
+              {daily.map((d) => <span key={d.date} className="grow-y flex-1 rounded-t-[3px]" title={`${d.date}: $${d.total.toFixed(2)}`} style={{ height: `${Math.max(2, (d.total / maxDay) * 126)}px`, background: spikeDates.has(d.date) ? "var(--color-m-red)" : "var(--bar-quiet)" }} />)}
+            </div>
+          )}
+          <p className="text-[13px]">
+            {s?.spikes[0] ? <><b className="text-m-red">ALERT</b> {shortServiceName(s.spikes[0].service).toLowerCase()} ${s.spikes[0].amount.toFixed(2)} on {s.spikes[0].date.slice(5)} ({(s.spikes[0].amount / Math.max(0.01, s.spikes[0].usual)).toFixed(1)}× usual) · </> : null}
+            mtd <b>${(s?.mtd ?? 0).toFixed(2)}</b>{s?.budget ? <> / budget ${s.budget.limit}</> : null}{s?.isSampleData ? <span className="text-ink-faint"> · sample data</span> : null}
+          </p>
+          <Link href="/app/finops" className="text-[13px] text-signal hover:underline">open finops →</Link>
+        </section>
+
+        {/* [5] Content pipeline */}
+        <section className={`${pane} lg:col-span-3`} aria-labelledby="p5">
+          <PaneTitle id="p5" n={5} dot="var(--color-m-purple)">content · pipeline</PaneTitle>
+          {posts.isLoading ? <Skeleton h="h-32" /> : (
+            <ul className="grid gap-1.5 text-[13px]">
+              {counts.map((c) => (
+                <li key={c.k} className="grid grid-cols-[82px_minmax(0,1fr)_22px] items-center gap-2">
+                  <span>{c.label}</span>
+                  <span className="h-2.5 rounded-sm bg-tint-strong"><span className="grow-x block h-full rounded-sm bg-m-purple" style={{ width: `${c.n ? Math.max(4, (c.n / maxCount) * 100) : 0}%` }} /></span>
+                  <span className="text-right font-bold">{c.n}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <Link href="/app/social" className="mt-auto text-[13px] text-signal hover:underline">open social studio →</Link>
+        </section>
       </div>
     </div>
   );

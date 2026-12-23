@@ -202,7 +202,7 @@ export function FinOps() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm text-ink-muted">{s ? `${s.monthLabel} · ${s.isSampleData ? "sample data" : `updated ${ago(s.takenAt)}`}` : q.isLoading ? "Loading…" : "AWS costs"}</p>
-          <h1 className="text-4xl font-semibold">FinOps</h1>
+          <h1 className="text-2xl font-semibold">FinOps</h1>
         </div>
         <div className="flex flex-wrap gap-2">
           <button className="btn btn-quiet" onClick={() => setBudgetOpen(true)}>Budget</button>

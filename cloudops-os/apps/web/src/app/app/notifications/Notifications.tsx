@@ -131,7 +131,7 @@ export function Notifications() {
           {s.number ? ` · sending to ${s.number}` : " · no number saved"}{s.paused ? " · paused" : ""}
         </> : "Checking…"}
       </p>
-      <h1 className="text-4xl font-semibold">WhatsApp alerts</h1>
+      <h1 className="text-2xl font-semibold">WhatsApp alerts</h1>
       <p className="mt-2 max-w-[65ch] text-ink-muted">Every day you get one message with your shift and plans, a reminder before each shift and timed plan, and a nudge if next week&apos;s roster isn&apos;t uploaded. All times are IST.</p>
 
       <div className="mt-6 grid gap-4 xl:grid-cols-[minmax(0,1fr)_400px]">

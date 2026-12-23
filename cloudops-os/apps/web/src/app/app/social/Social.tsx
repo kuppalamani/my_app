@@ -162,7 +162,7 @@ export function Social() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm text-ink-muted">{posts.data ? `${week} scheduled this week · ${list.filter((p) => p.status === "review").length} waiting for review · ${pubMonth} published this month` : "Loading…"}</p>
-          <h1 className="text-4xl font-semibold">Social studio</h1>
+          <h1 className="text-2xl font-semibold">Social studio</h1>
         </div>
         <button className="btn btn-primary" disabled={!accs.length} onClick={() => setEditing({ d: blank(acct === "all" ? accs[0]?.id ?? "" : acct), rec: null })}>New post</button>
       </div>

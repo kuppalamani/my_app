@@ -1,4 +1,7 @@
 import type { Metadata, Viewport } from "next";
+import "@fontsource/jetbrains-mono/400.css";
+import "@fontsource/jetbrains-mono/500.css";
+import "@fontsource/jetbrains-mono/700.css";
 import "@fontsource/poppins/600.css";
 import "@fontsource/poppins/700.css";
 import "@fontsource/poppins/500-italic.css";
@@ -15,7 +18,7 @@ export const metadata: Metadata = {
   description: "Cloud Operations Engineer building reliable, observable, secure, and cost-efficient cloud platforms.",
   robots: { index: true, follow: true },
 };
-export const viewport: Viewport = { themeColor: "#111111", colorScheme: "light dark" };
+export const viewport: Viewport = { themeColor: "#0d1117", colorScheme: "light dark" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);

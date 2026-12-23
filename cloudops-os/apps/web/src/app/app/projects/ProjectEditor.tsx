@@ -228,7 +228,7 @@ export function ProjectEditor({ id }: { id: string }) {
       <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
           <p className="text-sm">{isPublic ? <span className="text-signal">On your portfolio</span> : <span className="text-ink-muted">Private</span>}{p.archived && <span className="text-ink-faint"> · Archived</span>}</p>
-          <h1 className="break-words text-4xl font-semibold">{rec.title || "Untitled project"}</h1>
+          <h1 className="break-words text-2xl font-semibold">{rec.title || "Untitled project"}</h1>
         </div>
         <div className="flex flex-wrap gap-2">
           <button className="btn btn-quiet" onClick={() => setPreviewing(true)}>Preview</button>

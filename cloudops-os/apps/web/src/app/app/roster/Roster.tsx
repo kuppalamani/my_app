@@ -23,7 +23,7 @@ function dayLabel(s: Rec) {
 }
 function cellStyle(s: Rec | undefined) {
   if (!s) return "border-line";
-  if (s.status === "working") return s.shift === "night" ? "border-[color-mix(in_srgb,var(--color-signal)_40%,transparent)] bg-[color-mix(in_srgb,var(--color-signal)_14%,transparent)]" : "border-line-strong bg-sunken";
+  if (s.status === "working") return s.shift === "night" ? "border-[color-mix(in_srgb,var(--color-ok)_45%,transparent)] bg-ok-bg" : "border-line-strong bg-sunken";
   if (s.status === "on_call") return "border-warn-line bg-warn-bg";
   return "border-dashed border-line-strong";
 }
@@ -341,7 +341,7 @@ export function Roster() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm text-ink-muted">Times in IST</p>
-          <h1 className="text-4xl font-semibold">Shift roster</h1>
+          <h1 className="text-2xl font-semibold">Shift roster</h1>
         </div>
         <div className="flex gap-2">
           <button className="btn btn-quiet" onClick={() => setEditing(today)}>Add a plan</button>
@@ -375,7 +375,7 @@ export function Roster() {
                     className={`flex min-h-16 flex-col items-start rounded-lg border p-1.5 text-left transition-colors hover:border-line-hover sm:min-h-24 sm:p-2 ${cellStyle(s)} ${isToday ? "outline outline-2 outline-[var(--color-signal)]" : ""}`}>
                     <span className="flex w-full items-center justify-between gap-1">
                       <span className={`text-xs tabular-nums ${isToday ? "font-semibold text-signal" : "text-ink-muted"}`}>{Number(d.slice(8))}</span>
-                      {open > 0 && <span aria-hidden className="rounded-full bg-[#db2777] px-1.5 text-[10px] font-semibold leading-4 text-white">{open}</span>}
+                      {open > 0 && <span aria-hidden className="rounded-full bg-m-purple-bg px-1.5 text-[10px] font-bold leading-4 text-m-purple">{open}</span>}
                     </span>
                     {s && <>
                       <span className="mt-auto text-xs font-semibold sm:hidden">{CODE[s.status === "working" ? s.shift ?? "" : s.status] ?? ""}</span>
@@ -387,7 +387,7 @@ export function Roster() {
               })}
             </div>
           )}
-          <p className="mt-3 text-xs text-ink-faint">Tap a day to change its shift or add plans. Night shifts are tinted purple, on-call days amber, days off dashed. The pink number is how many plans that day has.</p>
+          <p className="mt-3 text-xs text-ink-faint">Tap a day to change its shift or add plans. Night shifts are tinted green, on-call days amber, days off dashed. The purple number is how many plans that day has.</p>
         </section>
 
         <aside className="grid content-start gap-4">

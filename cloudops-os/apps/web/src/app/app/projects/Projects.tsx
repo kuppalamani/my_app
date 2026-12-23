@@ -86,7 +86,7 @@ function ProjectList() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm text-ink-muted">{projects.data ? `${all.filter((p) => !p.archived).length} projects · ${published} on your portfolio` : "Loading…"}</p>
-          <h1 className="text-4xl font-semibold">Projects</h1>
+          <h1 className="text-2xl font-semibold">Projects</h1>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <label className="flex items-center gap-2 text-sm text-ink-muted"><input type="checkbox" className="h-4 w-4 accent-signal" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} />Show archived</label>

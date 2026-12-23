@@ -28,7 +28,7 @@ export function Creator() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm text-ink-muted">{ch ? `${ch.name} · ${ch.platform === "youtube" ? "YouTube" : "Instagram"} · roadmap ${(ch.roadmapDone ?? []).length} of ${ROADMAP_STEPS.length}` : channels.isLoading ? "Loading…" : "Kids channel production"}</p>
-          <h1 className="text-4xl font-semibold">Creator studio</h1>
+          <h1 className="text-2xl font-semibold">Creator studio</h1>
         </div>
         <div className="flex flex-wrap gap-2">
           {list.length > 1 && <><label className="sr-only" htmlFor="cr-ch">Channel</label><select id="cr-ch" className="field w-auto" value={ch?.id} onChange={(e) => setChosen(e.target.value)}>{list.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></>}

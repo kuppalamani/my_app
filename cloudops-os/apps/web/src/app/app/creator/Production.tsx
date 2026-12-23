@@ -135,7 +135,7 @@ function ProjectView({ project, onBack }: { project: Rec; onBack: () => void }) 
         return (
           <li key={k} className="shrink-0">
             <button onClick={() => setViewing(k)} aria-current={k === project.stage ? "step" : undefined} title={l}
-              className={`flex h-10 min-w-10 items-center justify-center rounded-lg border px-2 text-xs ${viewing === k ? "border-ink" : "border-transparent"} ${state === "done" ? "bg-[#5b2e86] text-white" : state === "current" ? "bg-accent-fill font-semibold text-white" : "bg-sunken text-ink-muted"} ${k === "compliance_review" ? "outline outline-1 outline-danger-line" : ""}`}>
+              className={`flex h-10 min-w-10 items-center justify-center rounded-lg border px-2 text-xs ${viewing === k ? "border-ink" : "border-transparent"} ${state === "done" ? "bg-[var(--mastery-1)] text-white" : state === "current" ? "bg-accent-fill font-semibold text-white" : "bg-sunken text-ink-muted"} ${k === "compliance_review" ? "outline outline-1 outline-danger-line" : ""}`}>
               {i + 1}<span className="ml-1.5 hidden xl:inline">{l.split(" ")[0]}</span>
             </button>
           </li>
@@ -166,7 +166,7 @@ export function Production({ channelId }: { channelId: string }) {
         return (
           <li key={p.id}><button className="glass-card grid w-full gap-3 p-5 text-left transition-colors hover:border-line-hover sm:grid-cols-[minmax(0,1fr)_260px] sm:items-center" onClick={() => setOpenId(p.id)}>
             <span><span className="block font-display text-lg font-semibold">{p.title}</span><span className="text-sm text-ink-muted">{STAGE_LABEL[p.stage as Stage]}{p.dueDate ? ` · due ${fmt(p.dueDate)}` : ""}</span></span>
-            <span><span className="flex h-2 gap-0.5">{STAGES.map(([k], j) => <i key={k} className={`flex-1 rounded-sm ${j < i ? "bg-[#5b2e86]" : j === i ? "bg-signal" : "bg-line"}`} />)}</span><span className="mt-1 block text-right text-xs text-ink-faint">Stage {i + 1} of {STAGES.length}</span></span>
+            <span><span className="flex h-2 gap-0.5">{STAGES.map(([k], j) => <i key={k} className={`flex-1 rounded-sm ${j < i ? "bg-[var(--mastery-1)]" : j === i ? "bg-signal" : "bg-line"}`} />)}</span><span className="mt-1 block text-right text-xs text-ink-faint">Stage {i + 1} of {STAGES.length}</span></span>
           </button></li>
         );
       })}</ul>
