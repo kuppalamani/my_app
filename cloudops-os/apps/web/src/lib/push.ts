@@ -45,22 +45,47 @@ export async function countSubscriptions(): Promise<number> {
   return Number(r.rows[0]?.n ?? 0);
 }
 
-/** Sends to every subscribed device. Devices that have unsubscribed (404/410) are removed. */
-export async function sendPushToAll(msg: { title: string; body: string; url?: string; tag?: string }): Promise<{ sent: number; removed: number; failed: number }> {
-  if (!pushConfigured()) return { sent: 0, removed: 0, failed: 0 };
-  webpush.setVapidDetails(process.env.VAPID_SUBJECT || "mailto:owner@example.com", process.env.VAPID_PUBLIC_KEY!, process.env.VAPID_PRIVATE_KEY!);
+type DeviceResult = { device: string; service: string; ok: boolean; status?: number; reason?: string };
+const serviceOf = (endpoint: string) => {
+  const h = (() => { try { return new URL(endpoint).hostname; } catch { return ""; } })();
+  return h.includes("apple") ? "Apple" : h.includes("google") || h.includes("fcm") ? "Google (Android/Chrome)" : h.includes("mozilla") ? "Mozilla" : h.includes("windows") || h.includes("microsoft") ? "Microsoft" : h || "unknown";
+};
+const deviceOf = (ua?: string | null) => {
+  if (!ua) return "device";
+  const os = /iPhone|iPad/.test(ua) ? "iPhone" : /Android/.test(ua) ? "Android" : /Mac OS X/.test(ua) ? "Mac" : /Windows/.test(ua) ? "Windows" : "device";
+  return os;
+};
+
+/** Sends to every subscribed device and reports, per device, what the push service answered. */
+export async function sendPushToAll(msg: { title: string; body: string; url?: string; tag?: string }): Promise<{ sent: number; removed: number; failed: number; devices: DeviceResult[]; error?: string }> {
+  if (!pushConfigured()) return { sent: 0, removed: 0, failed: 0, devices: [], error: "VAPID keys are not set" };
+  try {
+    webpush.setVapidDetails(process.env.VAPID_SUBJECT || "mailto:owner@example.com", process.env.VAPID_PUBLIC_KEY!.trim(), process.env.VAPID_PRIVATE_KEY!.trim());
+  } catch (e) {
+    console.error("[push] VAPID settings rejected", e);
+    return { sent: 0, removed: 0, failed: 0, devices: [], error: `The VAPID settings were rejected: ${(e as Error).message}` };
+  }
   const d = await db();
-  const subs = await d.query<{ endpoint: string; p256dh: string; auth: string }>("SELECT endpoint, p256dh, auth FROM push_subscriptions");
+  const subs = await d.query<{ endpoint: string; p256dh: string; auth: string; user_agent: string | null }>("SELECT endpoint, p256dh, auth, user_agent FROM push_subscriptions");
   let sent = 0, removed = 0, failed = 0;
+  const devices: DeviceResult[] = [];
   const payload = JSON.stringify({ title: msg.title, body: msg.body, url: msg.url ?? "/app", tag: msg.tag ?? "cloudops" });
   for (const s of subs.rows) {
+    const base = { device: deviceOf(s.user_agent), service: serviceOf(s.endpoint) };
     try {
-      await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, { TTL: 60 * 60 * 6, urgency: "normal" });
+      const r = await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, { TTL: 60 * 60 * 6, urgency: "high" });
       sent += 1;
+      devices.push({ ...base, ok: true, status: r.statusCode });
     } catch (e) {
-      const code = (e as { statusCode?: number }).statusCode;
+      const err = e as { statusCode?: number; body?: string; message?: string };
+      const code = err.statusCode;
+      console.error(`[push] ${base.service} refused (${code ?? "no status"}): ${err.body ?? err.message ?? ""}`);
       if (code === 404 || code === 410) { await removeSubscription(s.endpoint); removed += 1; } else failed += 1;
+      const reason = code === 403 ? "keys don't match this device's sign-up (keys changed after turning notifications on)"
+        : code === 404 || code === 410 ? "this device's sign-up expired; turn notifications on again"
+        : code === 400 ? "the push service rejected the request" : (err.body || err.message || "unknown error").slice(0, 160);
+      devices.push({ ...base, ok: false, status: code, reason });
     }
   }
-  return { sent, removed, failed };
+  return { sent, removed, failed, devices };
 }

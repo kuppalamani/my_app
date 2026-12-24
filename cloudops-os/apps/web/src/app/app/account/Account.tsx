@@ -6,7 +6,7 @@ import { authClient, authMessage } from "@/lib/auth-client";
 import { useToast } from "@/components/app/Toaster";
 
 type Activity = { at: string; action: string; ip: string | null; user_agent: string | null };
-type Info = { items: Activity[]; ownerConfigured: boolean; via?: string; githubLogin: boolean };
+type Info = { items: Activity[]; ownerConfigured: boolean; via?: string; githubLogin: boolean; email?: { configured: boolean; from: string; testSender: boolean } };
 type Sess = { id: string; token: string; createdAt: string | Date; updatedAt: string | Date; ipAddress?: string | null; userAgent?: string | null };
 type Passkey = { id: string; name?: string | null; createdAt: string | Date; deviceType?: string };
 
@@ -56,6 +56,7 @@ export function Account({ setup }: { setup: boolean }) {
         {emailSession && <Security twoFactor={!!user?.twoFactorEnabled} onChange={() => { void session.refetch(); void load(); }} />}
         {emailSession && <Passkeys onChange={() => void load()} />}
         {emailSession && <Devices current={session.data?.session.token} />}
+        <EmailCheck info={info} defaultTo={user?.email ?? ""} />
         <ThisDevice />
         <ActivityPane info={info} />
       </div>
@@ -371,10 +372,18 @@ function ThisDevice() {
     if (sub) { await fetch("/api/push", { method: "DELETE", headers: { "content-type": "application/json" }, body: JSON.stringify({ endpoint: sub.endpoint }) }); await sub.unsubscribe(); }
     setSubscribed(false);
   };
+  const [report, setReport] = useState<{ ok: boolean; lines: string[] } | null>(null);
   const test = async () => {
+    setReport(null);
     const r = await fetch("/api/push/test", { method: "POST" });
-    const j = await r.json().catch(() => ({}));
-    toast(r.ok && j.sent ? { kind: "ok", text: `Sent to ${j.sent} device${j.sent === 1 ? "" : "s"}.` } : { kind: "error", text: "Nothing was sent. Turn notifications on first." });
+    const j = await r.json().catch(() => ({})) as { sent?: number; error?: string; devices?: Array<{ device: string; service: string; ok: boolean; status?: number; reason?: string }>; message?: string };
+    if (!r.ok) { setReport({ ok: false, lines: [`The server couldn't send (${r.status}). ${j?.message ?? ""}`] }); return; }
+    if (j.error) { setReport({ ok: false, lines: [j.error] }); return; }
+    if (!j.devices?.length) { setReport({ ok: false, lines: ["No device has notifications turned on. Tap Turn on notifications on the phone first."] }); return; }
+    setReport({
+      ok: !!j.sent,
+      lines: j.devices.map((d) => d.ok ? `✓ ${d.device} via ${d.service}: accepted. It should appear within a minute.` : `✗ ${d.device} via ${d.service}: ${d.reason}${d.status ? ` (${d.status})` : ""}`),
+    });
   };
 
   return (
@@ -402,8 +411,49 @@ function ThisDevice() {
             <button className="btn btn-quiet h-10" onClick={test} disabled={!subscribed}>Send a test</button>
           </div>
         )}
+        {report && <ul role={report.ok ? "status" : "alert"} className="grid gap-1 text-xs">{report.lines.map((l, i) => <li key={i} className={l.startsWith("✓") ? "text-ok" : "text-danger-ink"}>{l}</li>)}</ul>}
         <p className="text-xs text-ink-faint">You get one reminder each morning with the day&apos;s shift. {push?.devices ? `${push.devices} device${push.devices === 1 ? "" : "s"} signed up.` : ""}</p>
       </div>
+    </section>
+  );
+}
+
+/** Sends a test email and shows the provider's answer, so a missing or refused email is explained. */
+function EmailCheck({ info, defaultTo }: { info: Info | null; defaultTo: string }) {
+  const [to, setTo] = useState(defaultTo);
+  const [busy, setBusy] = useState(false);
+  const [out, setOut] = useState<{ ok: boolean; text: string } | null>(null);
+  useEffect(() => { if (defaultTo) setTo(defaultTo); }, [defaultTo]);
+  const send = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true); setOut(null);
+    const r = await fetch("/api/account/test-email", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ to }) });
+    const j = await r.json().catch(() => ({}));
+    setBusy(false);
+    if (!r.ok) { setOut({ ok: false, text: j?.error?.message ?? "Couldn't send." }); return; }
+    setOut(j.ok
+      ? { ok: true, text: `Sent to ${to}. If it isn't in your inbox within a minute, check Spam and Promotions.` }
+      : { ok: false, text: j.message ?? "The email provider refused it." });
+  };
+  const e = info?.email;
+  return (
+    <section className={card} aria-labelledby="a8">
+      <H2 id="a8" n={8} dot="var(--color-m-blue)">email delivery</H2>
+      {!info ? <div className="skeleton h-16 w-full" /> : (
+        <>
+          <p className="text-[13px]">
+            Email sending is <b className={e?.configured ? "text-ok" : "text-danger-ink"}>{e?.configured ? "set up" : "not set up"}</b>
+            {e?.configured && <> · from <span className="text-ink-muted">{e.from}</span></>}
+          </p>
+          {!e?.configured && <p className="text-[13px] text-ink-muted">Add <b className="text-ink">RESEND_API_KEY</b> in Vercel → Settings → Environment Variables (tick Production), then redeploy. Until then no confirmation or reset email can be sent.</p>}
+          {e?.configured && e.testSender && <p className="text-[13px] text-ink-muted">You&apos;re on Resend&apos;s test sender, which only delivers to the email you signed up to Resend with. Use that same email for CloudOps OS, or verify your own domain in Resend and set EMAIL_FROM.</p>}
+          <form onSubmit={send} className="flex flex-wrap items-end gap-2">
+            <label className="grid flex-1 gap-1 text-[13px]">Send a test to<input className="field h-10" type="email" value={to} onChange={(ev) => setTo(ev.target.value)} placeholder="you@example.com" /></label>
+            <button className="btn btn-primary h-10" disabled={busy || !to}>{busy ? "Sending…" : "Send test email"}</button>
+          </form>
+          {out && <p role={out.ok ? "status" : "alert"} className={`text-[13px] ${out.ok ? "text-ok" : "text-danger-ink"}`}>{out.text}</p>}
+        </>
+      )}
     </section>
   );
 }
