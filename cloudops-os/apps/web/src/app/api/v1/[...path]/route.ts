@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { inProcessApi, SESSION_COOKIE } from "@/lib/auth-config";
+import { revalidateTag } from "next/cache";
 import { currentSession } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
@@ -36,6 +37,8 @@ async function handle(req: NextRequest, { params }: { params: Promise<{ path: st
       query: Object.fromEntries(req.nextUrl.searchParams), headers,
       body: ["GET", "HEAD"].includes(req.method) ? undefined : await req.text(),
     });
+    // A change may alter what the public pages show; let them read fresh data.
+    if (req.method !== "GET" && (res.statusCode ?? 500) < 300) { revalidateTag("public"); revalidateTag("portfolio"); }
     return new NextResponse(res.body as string, { status: res.statusCode, headers: { ...(res.headers as Record<string, string>), "cache-control": "no-store" } });
   }
 

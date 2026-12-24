@@ -8,6 +8,7 @@ export default tseslint.config(
   { ignores: ["**/node_modules/**", "**/dist/**", "**/.next/**", "infra/**", "**/next-env.d.ts"] },
   js.configs.recommended,
   { files: ["**/*.mjs", "**/*.cjs"], languageOptions: { globals: globals.node } },
+  { files: ["apps/web/public/sw.js"], languageOptions: { globals: globals.serviceworker } },
   ...tseslint.configs.recommended,
   {
     files: ["apps/web/**/*.{ts,tsx}"],

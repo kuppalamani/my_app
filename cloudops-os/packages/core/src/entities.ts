@@ -1,5 +1,6 @@
 import { scanPublicText } from "./public-scan.js";
 import { checkPost } from "./social.js";
+import { contentItemIssues } from "./brands.js";
 import { characterRightsIssue } from "./creator.js";
 import { z } from "zod";
 import * as S from "./schemas.js";
@@ -98,6 +99,17 @@ export const ENTITIES = {
     validate: (r) => checkPost(r as never).filter((c) => c.level === "error").map((c) => c.message).join(" ") || null,
   },
   SocialCampaign: { name: "SocialCampaign", path: "social-campaigns", schema: S.SocialCampaign, publicFields: NEVER_PUBLIC },
+  Brand: {
+    name: "Brand", path: "brands", schema: S.Brand,
+    // The public brand page shows only these; setup progress and posting plans stay private.
+    publicFields: ["key", "name", "tagline", "about", "accent", "instagramUrl", "youtubeUrl", "linkedinUrl"],
+  },
+  ContentItem: {
+    name: "ContentItem", path: "content-items", schema: S.ContentItem,
+    // Scripts, prompts, research, metrics and notes never leave; only the published card does.
+    publicFields: ["brand", "title", "platform", "category", "description", "publishedUrl", "thumbnailUrl", "publishDate"],
+    validate: (r) => contentItemIssues(r as never).join(" ") || null,
+  },
   InterviewExperience: {
     name: "InterviewExperience", path: "interviews", schema: S.InterviewExperience,
     // Only a sanitized lesson can ever be public: company, interviewer, result and feedback never leave.

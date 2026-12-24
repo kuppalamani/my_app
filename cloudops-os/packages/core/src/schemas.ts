@@ -503,3 +503,55 @@ export const AuditLog = z.object({
   actor: z.string(), action: z.string(), entity: z.string(), entityId: z.string(),
   requestId: z.string(), at: isoDateTime, diff: z.record(z.string(), z.unknown()).optional(),
 });
+
+/* ------------------------------------------------------------------ */
+/* Brands and content pipeline (Phase 2)                               */
+/* ------------------------------------------------------------------ */
+
+export const BrandKey = z.enum(["kids", "cloud"]);
+const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/, "Use a colour like #22C55E");
+const optUrl = url.or(z.literal("")).optional();
+
+export const Brand = z.object({
+  ...editable, ...publishable,
+  key: BrandKey,
+  name: shortText,
+  tagline: z.string().max(200).optional(),
+  about: z.string().max(2000).optional(),
+  accent: hex.default("#3FB950"),
+  instagramUrl: optUrl, youtubeUrl: optUrl, linkedinUrl: optUrl,
+  /** Planned posting days, 0 = Sunday. */
+  postingDays: z.array(z.number().int().min(0).max(6)).max(7).default([]),
+  /** Setup checklist keys ticked off (see BRAND_SETUP). */
+  setupDone: z.array(z.string().max(40)).max(20).default([]),
+});
+
+export const ContentStage = z.enum(["idea", "research", "script", "video", "editing", "review", "scheduled", "published", "analysis"]);
+
+export const ContentItem = z.object({
+  ...editable, ...publishable,
+  brand: BrandKey,
+  title: shortText,
+  platform: z.enum(["instagram", "instagram_reels", "youtube", "youtube_shorts", "website", "academy"]),
+  category: z.string().max(40),
+  stage: ContentStage.default("idea"),
+  /** One or two sentences shown on the public brand page once published. */
+  description: z.string().max(400).optional(),
+  research: longText.optional(),
+  script: longText.optional(),
+  aiPrompt: longText.optional(),
+  thumbnailUrl: optUrl,
+  videoUrl: optUrl,
+  caption: z.string().max(2200).optional(),
+  hashtags: z.array(z.string().max(60)).max(30).default([]),
+  publishDate: isoDate.optional(),
+  publishedUrl: optUrl,
+  metrics: z.object({
+    views: z.number().int().nonnegative().optional(),
+    likes: z.number().int().nonnegative().optional(),
+    comments: z.number().int().nonnegative().optional(),
+    shares: z.number().int().nonnegative().optional(),
+    watchMinutes: z.number().nonnegative().optional(),
+  }).default({}),
+  improvements: longText.optional(),
+});

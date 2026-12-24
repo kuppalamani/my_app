@@ -212,3 +212,33 @@ p { text-wrap: pretty; }
   table.stack td { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 3px 0 !important; text-align: right; }
   table.stack td::before { content: attr(data-l); color: var(--color-ink-faint); text-align: left; font-size: 12px; }
 }
+
+/* ---------- Public brand pages (/kids, /cloud) ---------- */
+.bp { min-height: 100svh; }
+.bp-wrap { max-width: 1120px; margin-inline: auto; padding-inline: max(5vw, 16px); }
+.bp-hero { padding-block: clamp(40px, 7vw, 96px); }
+.bp-title { font-size: clamp(36px, 6vw, 60px); line-height: 1.05; letter-spacing: -0.02em; font-weight: 700; }
+.bp-h2 { font-size: 22px; font-weight: 700; font-family: inherit; }
+.bp-cloud .bp-h2 { font-family: "JetBrains Mono", ui-monospace, monospace; }
+.bp-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; font-weight: 600; background: var(--bp-accent); color: #fff; }
+.bp-card { border-radius: 14px; padding: 12px; }
+.bp-thumb { display: flex; align-items: center; justify-content: center; aspect-ratio: 16/9; border-radius: 10px; font-weight: 700; color: #fff; background: var(--bp-accent); }
+.bp-empty { border: 2px dashed currentColor; opacity: .7; border-radius: 14px; padding: 28px; text-align: center; }
+.bp-panel { border-radius: 16px; padding: clamp(20px, 3vw, 32px); }
+.bp-check::before { content: "✓"; font-weight: 700; margin-right: 8px; color: var(--bp-accent); }
+.bp-chip { border: 1px solid currentColor; border-radius: 999px; padding: 4px 12px; font-size: 13px; opacity: .85; }
+
+.bp-kids { font-family: "Poppins", "Inter", system-ui, sans-serif; background: #FFFBEB; color: #3B2410; }
+.bp-kids .bp-hero { background: linear-gradient(180deg, #FEF3C7, #FFFBEB); }
+.bp-kids .bp-title { font-family: "Poppins", system-ui, sans-serif; color: #7C2D12; }
+.bp-kids .bp-card { background: #fff; box-shadow: 0 1px 0 #F5D9A8, 0 0 0 1px #FDE68A; }
+.bp-kids .bp-panel { background: #fff; box-shadow: 0 0 0 1px #FDE68A; }
+.bp-kids .bp-btn { color: #3B2410; }
+
+.bp-cloud { font-family: "Inter", system-ui, sans-serif; background: var(--color-abyss); color: var(--color-ink); }
+.bp-cloud .bp-title, .bp-cloud .bp-prompt { font-family: "JetBrains Mono", ui-monospace, monospace; }
+.bp-cloud .bp-prompt { color: var(--bp-accent); font-size: 14px; }
+.bp-cloud .bp-hero { border-bottom: 1px solid var(--color-line); }
+.bp-cloud .bp-card, .bp-cloud .bp-panel { background: var(--color-midnight); border: 1px solid var(--color-line); }
+.bp-cloud .bp-card:hover { border-color: var(--bp-accent); }
+.bp-cloud .bp-btn { color: #04130a; }
