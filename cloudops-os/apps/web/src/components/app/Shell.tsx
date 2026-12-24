@@ -20,7 +20,7 @@ const SIDEBAR: Array<{ name: string; items: Array<{ href: string; label: string;
   { name: "today", items: [{ href: "/app", label: "dashboard", colour: "green" }, { href: "/app/roster", label: "roster", colour: "green" }, { href: "/app/notifications", label: "alerts", colour: "green" }] },
   { name: "career", items: [{ href: "/app/work", label: "work log", colour: "blue" }, { href: "/app/projects", label: "projects", colour: "blue" }, { href: "/app/interviews", label: "interview vault", colour: "blue" }] },
   { name: "growth", items: [{ href: "/app/learning", label: "learning", colour: "green" }, { href: "/app/goals", label: "goals", colour: "red" }] },
-  { name: "content", items: [{ href: "/app/brands", label: "brands", colour: "purple" }, { href: "/app/creator", label: "creator studio", colour: "purple" }, { href: "/app/social", label: "social studio", colour: "purple" }] },
+  { name: "content", items: [{ href: "/app/brands", label: "brands", colour: "purple" }, { href: "/app/academy", label: "academy", colour: "purple" }, { href: "/app/creator", label: "creator studio", colour: "purple" }, { href: "/app/social", label: "social studio", colour: "purple" }] },
   { name: "ops", items: [{ href: "/app/finops", label: "finops", colour: "orange" }] },
 ];
 const FLAT = SIDEBAR.flatMap((g) => g.items);
@@ -30,6 +30,7 @@ const PATH_NAME: Record<string, string> = { "/app": "today", "/app/account": "ac
 const COMMANDS: Array<[RegExp, string, string]> = [
   [/^(account|profile|security|password|2fa|passkey)\b/i, "/app/account", "account"],
   [/^(brands?|kids|cloud|pipeline|content)\b/i, "/app/brands", "brands"],
+  [/^(academy|lessons?|lab|scenarios?|quiz(zes)?|questions?)\b/i, "/app/academy", "academy"],
   [/^(log|learn)\b/i, "/app/learning", "learning"],
   [/^(practi[cs]e|cards?|interview)\b/i, "/app/interviews", "interview vault"],
   [/^(draft|post|social)\b/i, "/app/social", "social studio"],

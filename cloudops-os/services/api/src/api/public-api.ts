@@ -5,6 +5,7 @@ import { randomUUID, createHash, timingSafeEqual } from "node:crypto";
 import { createRepo } from "../lib/repo.js";
 import { HttpError, json, parseBody, requestIds } from "../lib/http.js";
 import { logger } from "../lib/log.js";
+import { LAB_SOLUTION_FIELDS, stripAnswers } from "@cloudops/core";
 
 type Doc = Parameters<typeof createRepo>[0];
 type PublicEvent = Pick<APIGatewayProxyEventV2, "headers" | "requestContext" | "routeKey" | "body" | "isBase64Encoded">;
@@ -69,12 +70,19 @@ export function makePublicHandler(doc: Doc, table: string, deps: { turnstileSecr
   }
 }
 
+  const withoutAnswers = (i: Record<string, unknown>) => {
+    if (i.entity === "QuizQuestion") return { ...stripAnswers(i as never), entity: i.entity };
+    if (i.entity === "LabScenario") { const o = { ...i }; for (const k of LAB_SOLUTION_FIELDS) delete o[k]; return o; }
+    return i;
+  };
+
   return async (event: PublicEvent): Promise<APIGatewayProxyResultV2> => {
   const ids = requestIds(event);
   const log = logger({ ...ids, route: event.routeKey });
   try {
     if (event.routeKey === "GET /public/portfolio") {
-      const items = await repo.listPublic();
+      // Quiz answers and lab solutions never leave through this open endpoint; the website grades on its own server.
+      const items = (await repo.listPublic()).map((i) => withoutAnswers(i as Record<string, unknown>));
       return json(200, { items }, { "cache-control": "public, max-age=60, s-maxage=300, stale-while-revalidate=600" });
     }
     if (event.routeKey === "POST /public/contact") {

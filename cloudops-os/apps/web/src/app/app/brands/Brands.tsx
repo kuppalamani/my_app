@@ -132,7 +132,7 @@ function ItemDialog({ open, brand, brandName, rec, seed, onClose }: { open: bool
           {area("hashtags", "Hashtags", 3)}
         </div>
         <div className="grid gap-3 md:grid-cols-2">
-          {input("thumbnailUrl", "Thumbnail link", "url", { placeholder: "https://" })}
+          {input("thumbnailUrl", "Thumbnail link (optional; YouTube videos get theirs automatically)", "url", { placeholder: "https://i.ytimg.com/…" })}
           {input("videoUrl", "Video file link (private)", "url", { placeholder: "https://" })}
           {input("publishDate", "Publishing date", "date")}
           {input("publishedUrl", "Published link", "url", { placeholder: "https://youtube.com/…" })}

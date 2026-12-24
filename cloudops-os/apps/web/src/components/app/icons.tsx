@@ -8,6 +8,7 @@ const P: Record<string, React.ReactNode> = {
   "/app/goals": <><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1" /></>,
   "/app/learning": <><path d="M2 8l10-5 10 5-10 5z" /><path d="M6 10v5c3 2 9 2 12 0v-5" /></>,
   "/app/creator": <><rect x="3" y="5" width="14" height="14" rx="3" /><path d="M17 10l4-2v8l-4-2" /></>,
+  "/app/academy": <><path d="M2 9l10-5 10 5-10 5z" /><path d="M6 11v5c3 2 9 2 12 0v-5" /></>,
   "/app/brands": <><path d="M4 4h7l9 9-7 7-9-9z" /><circle cx="8" cy="8" r="1.5" /></>,
   "/app/social": <><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" /></>,
   "/app/notifications": <><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8" /><path d="M10 20a2 2 0 0 0 4 0" /></>,

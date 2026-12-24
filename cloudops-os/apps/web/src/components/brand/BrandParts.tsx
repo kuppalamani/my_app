@@ -1,5 +1,13 @@
 import { CATEGORY_LABEL, PLATFORM_LABEL } from "@cloudops/core";
 import { safeHref, type PublicBrand, type PublicContent } from "@/lib/brands-public";
+import { youtubeThumb } from "@/lib/youtube";
+
+/** Only YouTube thumbnails are allowed by the page's security policy; other links fall back to a coloured tile. */
+const thumbFor = (i: PublicContent) => {
+  const t = safeHref(i.thumbnailUrl);
+  if (t && new URL(t).hostname === "i.ytimg.com") return t;
+  return youtubeThumb(i.publishedUrl);
+};
 
 const fmt = (d?: string) => (d ? new Date(`${d}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) : "");
 
@@ -14,13 +22,14 @@ export function SocialLinks({ brand, className = "" }: { brand: PublicBrand; cla
   );
 }
 
-export function ContentGrid({ items, empty }: { items: PublicContent[]; empty: string }) {
+/** `thirdParty={false}` (the kids page) loads nothing from other sites, not even thumbnails. */
+export function ContentGrid({ items, empty, thirdParty = true }: { items: PublicContent[]; empty: string; thirdParty?: boolean }) {
   if (!items.length) return <p className="bp-empty">{empty}</p>;
   return (
     <ul className="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))]">
       {items.map((i) => {
         const href = safeHref(i.publishedUrl);
-        const thumb = safeHref(i.thumbnailUrl);
+        const thumb = thirdParty ? thumbFor(i) : null;
         return (
           <li key={i.id} className="bp-card">
             <a href={href} target="_blank" rel="noopener noreferrer" className="block h-full">

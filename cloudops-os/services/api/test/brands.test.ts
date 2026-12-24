@@ -2,12 +2,15 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { createRepo } from "../src/lib/repo.js";
 import { makeOwnerHandler } from "../src/handlers/owner.js";
 import { memoryDoc } from "../src/lib/memory-doc.js";
+import { makePublicHandler } from "../src/api/public-api.js";
 
 const OWNER = "owner-1";
 let repo: ReturnType<typeof createRepo>;
+let doc: ReturnType<typeof memoryDoc>;
 let call: (m: string, p: string, body?: unknown, headers?: Record<string, string>) => Promise<{ status: number; body: any }>;
 beforeEach(() => {
-  repo = createRepo(memoryDoc() as never, "t");
+  doc = memoryDoc();
+  repo = createRepo(doc as never, "t");
   const h = makeOwnerHandler(repo);
   call = async (m, p, body, headers = {}) => {
     const [path, qs] = p.split("?");
@@ -56,5 +59,35 @@ describe("brand content pipeline", () => {
     const text = JSON.stringify(await repo.listPublic());
     expect(text).toContain("Kids Studio");
     for (const s of ["setupDone", "postingDays", "SECRET-"]) expect(text).not.toContain(s);
+  });
+});
+
+describe("academy records", () => {
+  it("keeps drafts private and refuses reserved lesson addresses", async () => {
+    const q = (await call("POST", "/v1/quiz-questions", { prompt: "2+2?", service: "Math", options: [{ id: "a", text: "4", correct: true, why: "W" }, { id: "b", text: "5" }] })).body;
+    expect(await repo.listPublic()).toHaveLength(0);
+    expect((await pub("quiz-questions", q.id)).status).toBe(200);
+    expect(JSON.stringify(await repo.listPublic())).toContain("2+2?");
+    expect((await call("POST", "/v1/academy-lessons", { slug: "quiz", title: "Q", domain: "aws", service: "X" })).status).toBe(422);
+  });
+  it("refuses a question with no correct answer", async () => {
+    expect((await call("POST", "/v1/quiz-questions", { prompt: "?", service: "X", options: [{ id: "a", text: "1" }, { id: "b", text: "2" }] })).status).toBe(422);
+  });
+  it("refuses a lab scenario without a marked root cause", async () => {
+    expect((await call("POST", "/v1/lab-scenarios", { slug: "x", title: "X", rootCauses: [{ cause: "a" }, { cause: "b" }] })).status).toBe(422);
+  });
+});
+
+describe("open public endpoint", () => {
+  it("never returns quiz answers or lab solutions", async () => {
+    const q = (await call("POST", "/v1/quiz-questions", { prompt: "Pick", service: "X", explanation: "SECRET-EXPLAIN", options: [{ id: "a", text: "A", correct: true, why: "SECRET-WHY" }, { id: "b", text: "B" }] })).body;
+    await pub("quiz-questions", q.id);
+    const l = (await call("POST", "/v1/lab-scenarios", { slug: "s", title: "S", rca: "SECRET-RCA", rootCauses: [{ cause: "c1", correct: true, why: "SECRET-W" }, { cause: "c2" }] })).body;
+    await pub("lab-scenarios", l.id);
+    const h = makePublicHandler(doc as never, "t", { turnstileSecret: async () => undefined });
+    const r = await h({ routeKey: "GET /public/portfolio", headers: {}, isBase64Encoded: false, requestContext: { requestId: "x", http: { method: "GET", sourceIp: "1.1.1.1" } } } as never);
+    const body = String((r as { body: string }).body);
+    expect(body).toContain("Pick");
+    for (const s of ["SECRET-", '"correct"', "rootCauses"]) expect(body).not.toContain(s);
   });
 });

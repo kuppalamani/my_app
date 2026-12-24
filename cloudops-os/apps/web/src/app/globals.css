@@ -242,3 +242,30 @@ p { text-wrap: pretty; }
 .bp-cloud .bp-card, .bp-cloud .bp-panel { background: var(--color-midnight); border: 1px solid var(--color-line); }
 .bp-cloud .bp-card:hover { border-color: var(--bp-accent); }
 .bp-cloud .bp-btn { color: #04130a; }
+
+/* ---------- Cloud Academy (public) ---------- */
+.ac-top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: color-mix(in srgb, var(--color-abyss) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--color-line); }
+.ac-brand { font-family: "JetBrains Mono", ui-monospace, monospace; font-weight: 700; }
+.ac-brand span { color: var(--bp-accent); }
+.ac-tab { flex-shrink: 0; padding: 10px 12px; font-size: 14px; color: var(--color-ink-muted); border-bottom: 2px solid transparent; white-space: nowrap; }
+.ac-tab:hover { color: var(--color-ink); }
+.ac-tab-on { color: var(--color-ink); font-weight: 600; border-color: var(--bp-accent); }
+.ac-panel { background: var(--color-midnight); border: 1px solid var(--color-line); border-radius: 12px; }
+.ac-h1 { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: clamp(28px, 4.5vw, 44px); line-height: 1.1; letter-spacing: -0.02em; font-weight: 700; }
+.ac-pill { display: inline-flex; align-items: center; border: 1px solid var(--color-line-strong); border-radius: 999px; padding: 2px 10px; font-size: 12px; color: var(--color-ink-muted); white-space: nowrap; }
+.ac-prose { display: grid; gap: 12px; line-height: 1.65; font-size: 16px; }
+.ac-prose strong { font-weight: 650; }
+.ac-ul, .ac-ol { display: grid; gap: 6px; padding-left: 1.3em; }
+.ac-ul { list-style: disc; } .ac-ol { list-style: decimal; }
+.ac-code { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .9em; background: var(--color-tint-strong); border-radius: 4px; padding: 1px 5px; overflow-wrap: anywhere; }
+.ac-pre { overflow-x: auto; background: var(--color-sunken); border: 1px solid var(--color-line); border-radius: 10px; }
+.ac-pre pre { padding: 12px 14px; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 13px; line-height: 1.55; white-space: pre; }
+.ac-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: 0 16px; border-radius: 8px; font-weight: 600; background: var(--bp-accent); color: #04130a; }
+.ac-btn:disabled { opacity: .5; }
+.ac-btn-quiet { display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--color-line-strong); }
+.ac-btn-quiet:hover { border-color: var(--color-line-hover); }
+.ac-choice { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--color-line); border-radius: 10px; padding: 12px; cursor: pointer; }
+.ac-choice:has(input:checked) { border-color: var(--bp-accent); background: color-mix(in srgb, var(--bp-accent) 8%, transparent); }
+.ac-right { border-color: var(--color-ok) !important; background: color-mix(in srgb, var(--color-ok) 10%, transparent); }
+.ac-wrong { border-color: var(--color-critical) !important; background: color-mix(in srgb, var(--color-critical) 10%, transparent); }
+.ac-select { min-height: 42px; border: 1px solid var(--color-line-strong); border-radius: 8px; padding: 0 10px; background: var(--color-midnight); color: var(--color-ink); }

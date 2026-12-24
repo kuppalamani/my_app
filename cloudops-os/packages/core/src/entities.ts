@@ -1,6 +1,7 @@
 import { scanPublicText } from "./public-scan.js";
 import { checkPost } from "./social.js";
 import { contentItemIssues } from "./brands.js";
+import { academyPublicBlock, labIssues, questionIssues } from "./academy.js";
 import { characterRightsIssue } from "./creator.js";
 import { z } from "zod";
 import * as S from "./schemas.js";
@@ -103,6 +104,24 @@ export const ENTITIES = {
     name: "Brand", path: "brands", schema: S.Brand,
     // The public brand page shows only these; setup progress and posting plans stay private.
     publicFields: ["key", "name", "tagline", "about", "accent", "instagramUrl", "youtubeUrl", "linkedinUrl"],
+  },
+  AcademyLesson: {
+    name: "AcademyLesson", path: "academy-lessons", schema: S.AcademyLesson,
+    publicFields: ["slug", "title", "domain", "service", "level", "summary", "videoUrl", "certifications", "sections", "order"],
+    // /academy/lab, /academy/quiz and /academy/progress are pages, so lessons can't use those addresses.
+    validate: (r) => (["lab", "quiz", "progress"].includes(String(r.slug)) ? "That web address is taken by an Academy page. Pick another." : academyPublicBlock(r)),
+  },
+  LabScenario: {
+    name: "LabScenario", path: "lab-scenarios", schema: S.LabScenario,
+    // Solution fields are public too, but the pages only send them after the learner submits.
+    publicFields: ["slug", "title", "level", "services", "summary", "businessImpact", "architecture", "symptoms", "alert", "logs", "metrics", "questions", "order",
+      "rootCauses", "commands", "rca", "mitigation", "resolution", "verification", "prevention", "securityCost"],
+    validate: (r) => labIssues(r as never).join(" ") || academyPublicBlock(r),
+  },
+  QuizQuestion: {
+    name: "QuizQuestion", path: "quiz-questions", schema: S.QuizQuestion,
+    publicFields: ["kind", "prompt", "context", "options", "explanation", "reference", "difficulty", "domain", "service", "certifications", "tags"],
+    validate: (r) => questionIssues(r as never).join(" ") || academyPublicBlock(r),
   },
   ContentItem: {
     name: "ContentItem", path: "content-items", schema: S.ContentItem,

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { BRAND_CATEGORIES, CATEGORY_LABEL } from "@cloudops/core";
 import { getBrandPage } from "@/lib/brands-public";
@@ -40,7 +41,7 @@ export default async function CloudPage() {
         <div className="mt-5"><ContentGrid items={items} empty="First posts are being prepared. Follow along on the links above." /></div>
       </section>
       <section className="bp-wrap grid gap-4 pb-14 md:grid-cols-2" aria-label="Coming soon">
-        <div className="bp-panel"><h2 className="bp-h2">Cloud Academy</h2><p className="mt-2 text-sm">Hands-on AWS, SRE and DevOps lessons with practice scenarios. Coming soon.</p></div>
+        <Link href="/academy" className="bp-panel block hover:border-[var(--bp-accent)]"><h2 className="bp-h2">Cloud Academy →</h2><p className="mt-2 text-sm">Service lessons, real-world incident scenarios and quizzes for AWS, DevOps and SRE. Free, no sign-up.</p></Link>
         <div className="bp-panel"><h2 className="bp-h2">eBooks</h2><p className="mt-2 text-sm">Practical guides from real operations work. Coming soon.</p></div>
       </section>
       {brand.about && <section className="bp-wrap pb-14"><div className="bp-panel"><h2 className="bp-h2">About</h2><p className="mt-2">{brand.about}</p></div></section>}

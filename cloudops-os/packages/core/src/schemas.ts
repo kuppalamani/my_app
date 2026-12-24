@@ -555,3 +555,71 @@ export const ContentItem = z.object({
   }).default({}),
   improvements: longText.optional(),
 });
+
+/* ------------------------------------------------------------------ */
+/* Cloud Academy, Scenario Lab, quizzes (Phase 3)                      */
+/* ------------------------------------------------------------------ */
+
+const academySlug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use lowercase letters, numbers and hyphens").max(80);
+export const AcademyDomain = z.enum(["aws", "devops", "sre", "platform", "ai"]);
+export const AcademyLevel = z.enum(["beginner", "intermediate", "advanced", "expert"]);
+export const CertKey = z.enum(["clf", "saa", "dva", "soa"]);
+
+export const AcademyLesson = z.object({
+  ...editable, ...publishable,
+  slug: academySlug,
+  title: shortText,
+  domain: AcademyDomain,
+  service: z.string().trim().min(1).max(60),
+  level: AcademyLevel.default("beginner"),
+  summary: z.string().max(400).optional(),
+  videoUrl: url.or(z.literal("")).optional(),
+  certifications: z.array(CertKey).max(4).default([]),
+  sections: z.array(z.object({ title: z.string().trim().min(1).max(120), body: longText })).max(30).default([]),
+  order: z.number().int().min(0).max(10_000).default(100),
+});
+
+export const LabScenario = z.object({
+  ...editable, ...publishable,
+  slug: academySlug,
+  title: shortText,
+  level: AcademyLevel.default("intermediate"),
+  services: z.array(z.string().max(40)).max(10).default([]),
+  summary: z.string().max(400).optional(),
+  businessImpact: longText.optional(),
+  architecture: longText.optional(),
+  symptoms: z.array(z.string().max(400)).max(20).default([]),
+  alert: longText.optional(),
+  logs: longText.optional(),
+  metrics: z.array(z.object({
+    name: z.string().max(80), unit: z.string().max(20).default(""),
+    points: z.array(z.number()).min(2).max(120), threshold: z.number().optional(),
+  })).max(6).default([]),
+  questions: z.array(z.string().max(400)).max(12).default([]),
+  rootCauses: z.array(z.object({ cause: z.string().max(300), correct: z.boolean().default(false), why: z.string().max(1000).default("") })).max(8).default([]),
+  commands: longText.optional(),
+  rca: longText.optional(),
+  mitigation: longText.optional(),
+  resolution: longText.optional(),
+  verification: longText.optional(),
+  prevention: longText.optional(),
+  securityCost: longText.optional(),
+  order: z.number().int().min(0).max(10_000).default(100),
+});
+
+export const QuizQuestion = z.object({
+  ...editable, ...publishable,
+  kind: z.enum(["single", "multi", "truefalse", "scenario", "architecture", "troubleshooting"]).default("single"),
+  prompt: z.string().trim().min(1).max(4000),
+  context: z.string().max(6000).optional(),
+  options: z.array(z.object({ id: z.string().regex(/^[a-z0-9]{1,8}$/), text: z.string().trim().min(1).max(600), correct: z.boolean().default(false), why: z.string().max(1000).default("") })).min(2).max(8),
+  explanation: z.string().max(4000).default(""),
+  reference: url.or(z.literal("")).optional(),
+  difficulty: AcademyLevel.default("beginner"),
+  domain: AcademyDomain.default("aws"),
+  service: z.string().trim().min(1).max(60),
+  certifications: z.array(CertKey).max(4).default([]),
+  tags: z.array(z.string().max(40)).max(12).default([]),
+  /** Key of the starter item this came from, so re-adding the starter pack skips it. */
+  starterKey: z.string().max(60).optional(),
+});

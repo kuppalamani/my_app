@@ -44,7 +44,7 @@ export default async function KidsPage() {
 
       <section className="bp-wrap py-10" aria-labelledby="latest">
         <h2 id="latest" className="bp-h2">Latest videos</h2>
-        <div className="mt-5"><ContentGrid items={items} empty="The first stories are on their way. Check back soon." /></div>
+        <div className="mt-5"><ContentGrid items={items} thirdParty={false} empty="The first stories are on their way. Check back soon." /></div>
       </section>
 
       <section className="bp-wrap pb-14" aria-labelledby="parents">
