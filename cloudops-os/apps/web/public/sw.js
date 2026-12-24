@@ -1,7 +1,7 @@
 /* CloudOps OS service worker.
  * Caches only what is safe to keep on a phone: the app's static files, icons, fonts and the
  * offline page. Pages and API answers that carry private data are never stored. */
-const VERSION = "cos-v1";
+const VERSION = "cos-v2";
 const STATIC = `${VERSION}-static`;
 const PRECACHE = ["/offline", "/icons/icon-192.png", "/icons/icon-512.png"];
 
