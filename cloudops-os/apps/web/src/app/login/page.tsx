@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { currentSession, githubLoginEnabled } from "@/lib/session";
 import { sanitizeNext } from "@/lib/auth-config";
 import { LoginForm } from "@/components/auth/LoginForm";
+import { ownerUserId } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Sign in", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
@@ -18,5 +19,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     : q.signedout ? "You're signed out."
     : q.github === "off" ? "GitHub sign-in is switched off. Use your email and password or a passkey."
     : q.error === "INVALID_TOKEN" ? "That link has expired. Ask for a new one." : null;
-  return <LoginForm next={next} github={githubLoginEnabled()} notice={notice} />;
+  // Before email sign-in exists, the only way in is GitHub, once, to create the owner account.
+  const firstTime = !(await ownerUserId().catch(() => "unknown"));
+  return <LoginForm next={firstTime ? "/app/account" : next} github={githubLoginEnabled()} notice={notice} firstTime={firstTime} />;
 }

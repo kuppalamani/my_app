@@ -12,7 +12,7 @@ type Step = "password" | "code";
  * backup code) when two-factor is on. Passkey sign-in skips both. GitHub stays as a fallback
  * button until it's switched off.
  */
-export function LoginForm({ next, github, notice }: { next: string; github: boolean; notice: string | null }) {
+export function LoginForm({ next, github, notice, firstTime = false }: { next: string; github: boolean; notice: string | null; firstTime?: boolean }) {
   const [step, setStep] = useState<Step>("password");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -74,6 +74,22 @@ export function LoginForm({ next, github, notice }: { next: string; github: bool
             {backup ? "Use the authenticator app instead" : "Lost your phone? Use a backup code"}
           </button>
         </form>
+      </AuthFrame>
+    );
+  }
+
+  if (firstTime) {
+    return (
+      <AuthFrame path="setup" title="Set up your account">
+        <ol className="grid list-decimal gap-2 pl-5 text-[13px]">
+          <li>Sign in with GitHub once. This proves you're the owner.</li>
+          <li>On the account page that opens, choose <b>Set up email sign-in</b> and pick your email and password.</li>
+          <li>Click the link in the confirmation email, then sign in here with your email from then on.</li>
+        </ol>
+        <p className="mt-3 text-xs text-ink-faint">There's no public sign-up: this workspace has one owner, you.</p>
+        {github
+          ? <a href={`/auth/login?next=${encodeURIComponent(next)}`} className="btn btn-primary mt-4 h-11 w-full">Continue with GitHub</a>
+          : <p role="alert" className="mt-4 text-[13px] text-danger-ink">GitHub sign-in is switched off, so the account can't be set up. Remove GITHUB_LOGIN from Vercel's settings and redeploy.</p>}
       </AuthFrame>
     );
   }
