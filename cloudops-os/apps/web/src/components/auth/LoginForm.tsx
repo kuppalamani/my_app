@@ -32,7 +32,11 @@ export function LoginForm({ next, github, notice, firstTime = false }: { next: s
     const { data, error: err } = await authClient.signIn.email({ email: email.trim(), password, rememberMe: remember });
     setBusy(false);
     if (err) {
-      if (err.code === "EMAIL_NOT_VERIFIED") await authClient.sendVerificationEmail({ email: email.trim(), callbackURL: "/login?verified=1" }).catch(() => undefined);
+      if (err.code === "EMAIL_NOT_VERIFIED") {
+        const sent = await authClient.sendVerificationEmail({ email: email.trim(), callbackURL: "/login?verified=1" }).catch(() => ({ error: { message: "" } }));
+        setError(sent?.error ? "Confirm your email first. We couldn't send a new link just now; sign in with GitHub and use the email check on the account page." : authMessage(err));
+        return;
+      }
       setError(authMessage(err));
       return;
     }

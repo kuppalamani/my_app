@@ -2,6 +2,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { getDb } from "@/lib/backend";
 import { currentSession } from "@/lib/session";
 import { ownerUserId } from "@/lib/auth";
+import { emailStatus } from "@/lib/email";
 
 export const dynamic = "force-dynamic";
 
@@ -20,5 +21,6 @@ export async function GET(req: NextRequest) {
     ownerConfigured: !!owner,
     via: session.via,
     githubLogin: (process.env.GITHUB_LOGIN ?? "on").toLowerCase() !== "off",
+    email: emailStatus(),
   }, { headers: { "cache-control": "no-store" } });
 }
