@@ -30,6 +30,8 @@ export const PARENT_FIELD: Record<string, string> = {
   ContentPipelineStep: "contentProjectId",
   InterviewQuestion: "experienceId",
   FinOpsAction: "recommendationId",
+  EbookChapter: "ebookId",
+  EbookRelease: "ebookId",
 };
 
 /** Field used to order owner listings on GSI1 (falls back to createdAt). */

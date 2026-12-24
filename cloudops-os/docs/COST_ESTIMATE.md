@@ -1,3 +1,4 @@
+
 # Estimated monthly infrastructure cost
 
 These are rough estimates for a single-owner workload with modest portfolio traffic (about 20,000 page views and a few hundred thousand API calls a month), using AWS list prices in `ap-south-1` as of mid-2026. Prices change; confirm with the AWS Pricing Calculator before relying on them. Free-tier credits would reduce the first year further and are not counted.

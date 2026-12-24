@@ -91,3 +91,30 @@ describe("open public endpoint", () => {
     for (const s of ["SECRET-", '"correct"', "rootCauses"]) expect(body).not.toContain(s);
   });
 });
+
+describe("ebooks", () => {
+  const book = { slug: "saa-guide", title: "SAA guide", cert: "saa", examGuideUrl: "https://aws.amazon.com/certification/", examCheckedAt: new Date().toISOString().slice(0, 10) };
+  it("keeps chapters private unless made a sample, and deletes them with the book", async () => {
+    const b = (await call("POST", "/v1/ebooks", { ...book, status: "ready", description: "SECRET-DRAFT-NOTE? no" })).body;
+    const c1 = (await call("POST", "/v1/ebook-chapters", { ebookId: b.id, title: "Sample chapter", body: "free text" })).body;
+    await call("POST", "/v1/ebook-chapters", { ebookId: b.id, title: "Paid chapter", body: "SECRET-PAID" });
+    expect((await pub("ebooks", b.id)).status).toBe(200);
+    expect((await pub("ebook-chapters", c1.id)).status).toBe(200);
+    const text = JSON.stringify(await repo.listPublic());
+    expect(text).toContain("Sample chapter");
+    expect(text).not.toContain("SECRET-PAID");
+    expect((await call("DELETE", `/v1/ebooks/${b.id}`)).status).toBe(200);
+    expect(await repo.listPublic()).toHaveLength(0);
+    expect((await call("GET", `/v1/ebook-chapters?parentId=${b.id}`)).body.items).toHaveLength(0);
+  });
+  it("refuses store wording that promises a pass or claims endorsement", async () => {
+    const b = (await call("POST", "/v1/ebooks", { ...book, status: "ready", description: "Guaranteed pass, endorsed by AWS." })).body;
+    const r = await pub("ebooks", b.id);
+    expect(r.status).toBe(422);
+    expect(r.body.error.message).toMatch(/pass guarantee/);
+  });
+  it("refuses a book that is still being written", async () => {
+    const b = (await call("POST", "/v1/ebooks", { ...book, status: "writing" })).body;
+    expect((await pub("ebooks", b.id)).status).toBe(422);
+  });
+});

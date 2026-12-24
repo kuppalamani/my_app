@@ -14,6 +14,8 @@ export interface RedactionOptions {
   denylist?: readonly string[];
   /** Field names whose values are intentionally public contact details (skip email redaction). */
   contactFields?: readonly string[];
+  /** Teaching content: keep example IPs, ARNs without account IDs and IDs. */
+  teaching?: boolean;
 }
 
 const PATTERNS: Array<[RegExp, string]> = [
@@ -30,9 +32,11 @@ function escapeRegExp(s: string) {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+const TEACHING_KEEP = new Set(["[redacted-arn]", "[redacted-id]", "[redacted-ip]"]);
+
 export function redactString(value: string, opts: RedactionOptions = {}, allowEmail = false): string {
   let out = value;
-  for (const [re, rep] of PATTERNS) out = out.replace(re, rep);
+  for (const [re, rep] of PATTERNS) if (!(opts.teaching && TEACHING_KEEP.has(rep))) out = out.replace(re, rep);
   if (!allowEmail) out = out.replace(EMAIL, "[redacted-email]");
   for (const term of opts.denylist ?? []) {
     if (term.trim().length < 2) continue;
@@ -72,6 +76,8 @@ export function toPublicProjection(
 
   const contact = new Set(opts.contactFields ?? ["publicEmail"]);
   const out: Record<string, unknown> = { id: rec.id, entity: def.name };
-  for (const [k, v] of Object.entries(picked)) out[k] = redactDeep(v, opts, contact.has(k));
+  const o = def.teaching ? { ...opts, teaching: true } : opts;
+  const verbatim = new Set(def.verbatimFields ?? []);
+  for (const [k, v] of Object.entries(picked)) out[k] = verbatim.has(k) ? v : redactDeep(v, o, contact.has(k));
   return out;
 }

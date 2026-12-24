@@ -2,6 +2,7 @@ import { scanPublicText } from "./public-scan.js";
 import { checkPost } from "./social.js";
 import { contentItemIssues } from "./brands.js";
 import { academyPublicBlock, labIssues, questionIssues } from "./academy.js";
+import { claimIssues, ebookPublicIssues } from "./ebooks.js";
 import { characterRightsIssue } from "./creator.js";
 import { z } from "zod";
 import * as S from "./schemas.js";
@@ -19,6 +20,14 @@ export interface EntityDef {
   publicFields: readonly string[];
   /** Written only by the server (e.g. cost snapshots, notification log); the generic API is read-only. */
   serverOnly?: boolean;
+  /**
+   * Teaching content (lessons, labs, questions, books): public text keeps example IP addresses,
+   * ARNs without account IDs and IDs, because the lesson needs them. Account IDs, keys, emails and
+   * the owner's never-publish names are still redacted, and saves with real account ARNs are refused.
+   */
+  teaching?: boolean;
+  /** Reference fields copied as-is (e.g. a sample chapter's book id). */
+  verbatimFields?: readonly string[];
   /** Extra restriction applied for "public_sanitized" records. */
   sanitize?: (rec: Record<string, unknown>) => Record<string, unknown>;
   /** Optional cross-field rule enforced on create/update. Returns an error message or null. */
@@ -106,12 +115,14 @@ export const ENTITIES = {
     publicFields: ["key", "name", "tagline", "about", "accent", "instagramUrl", "youtubeUrl", "linkedinUrl"],
   },
   AcademyLesson: {
+    teaching: true,
     name: "AcademyLesson", path: "academy-lessons", schema: S.AcademyLesson,
     publicFields: ["slug", "title", "domain", "service", "level", "summary", "videoUrl", "certifications", "sections", "order"],
     // /academy/lab, /academy/quiz and /academy/progress are pages, so lessons can't use those addresses.
     validate: (r) => (["lab", "quiz", "progress"].includes(String(r.slug)) ? "That web address is taken by an Academy page. Pick another." : academyPublicBlock(r)),
   },
   LabScenario: {
+    teaching: true,
     name: "LabScenario", path: "lab-scenarios", schema: S.LabScenario,
     // Solution fields are public too, but the pages only send them after the learner submits.
     publicFields: ["slug", "title", "level", "services", "summary", "businessImpact", "architecture", "symptoms", "alert", "logs", "metrics", "questions", "order",
@@ -119,10 +130,26 @@ export const ENTITIES = {
     validate: (r) => labIssues(r as never).join(" ") || academyPublicBlock(r),
   },
   QuizQuestion: {
+    teaching: true,
     name: "QuizQuestion", path: "quiz-questions", schema: S.QuizQuestion,
     publicFields: ["kind", "prompt", "context", "options", "explanation", "reference", "difficulty", "domain", "service", "certifications", "tags"],
     validate: (r) => questionIssues(r as never).join(" ") || academyPublicBlock(r),
   },
+  Ebook: {
+    teaching: true,
+    name: "Ebook", path: "ebooks", schema: S.Ebook,
+    // Prices are shown as planned prices only; nothing can be bought until payments are approved.
+    publicFields: ["slug", "title", "subtitle", "cert", "certName", "examCode", "examGuideUrl", "authorName", "authorBio", "description", "cover",
+      "priceInr", "priceUsd", "discountPercent", "discountEnds", "currentVersion", "releasedAt", "toc", "stats", "order"],
+    validate: (r) => ebookPublicIssues(r as never).join(" ") || academyPublicBlock(r),
+  },
+  EbookChapter: {
+    name: "EbookChapter", path: "ebook-chapters", schema: S.EbookChapter, teaching: true, verbatimFields: ["ebookId"],
+    // A public chapter is a free sample.
+    publicFields: ["ebookId", "order", "title", "kind", "domain", "body", "questions"],
+    validate: (r) => (r.visibility && r.visibility !== "private" ? claimIssues(String(r.body ?? "")).join(" ") || academyPublicBlock(r) : null),
+  },
+  EbookRelease: { name: "EbookRelease", path: "ebook-releases", schema: S.EbookRelease, publicFields: NEVER_PUBLIC },
   ContentItem: {
     name: "ContentItem", path: "content-items", schema: S.ContentItem,
     // Scripts, prompts, research, metrics and notes never leave; only the published card does.

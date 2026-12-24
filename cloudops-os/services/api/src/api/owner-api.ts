@@ -143,6 +143,9 @@ export function makeOwnerHandler(repo: Repo, learning: Learning = createLearning
         if (def.name === "ContentProject") await creator.removeSteps(ctx, id);
         // A deleted project takes its milestones with it.
         if (def.name === "Project") for (const m of await repo.listAll(ENTITIES.ProjectMilestone, ownerId, { parentId: id, includeArchived: true })) await repo.softDelete(ENTITIES.ProjectMilestone, ctx, m.id);
+        // A deleted book takes its chapters (and their public samples) and release history with it.
+        if (def.name === "Ebook") for (const child of [ENTITIES.EbookChapter, ENTITIES.EbookRelease])
+          for (const c of await repo.listAll(child, ownerId, { parentId: id, includeArchived: true })) await repo.softDelete(child, ctx, c.id);
         return json(200, { deleted: true, id });
       }
       if (id && (action === "archive" || action === "unarchive") && method === "POST") {

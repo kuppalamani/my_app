@@ -623,3 +623,67 @@ export const QuizQuestion = z.object({
   /** Key of the starter item this came from, so re-adding the starter pack skips it. */
   starterKey: z.string().max(60).optional(),
 });
+
+/* ------------------------------------------------------------------ */
+/* eBooks (Phase 4)                                                    */
+/* ------------------------------------------------------------------ */
+
+const ebQuestion = z.object({
+  prompt: z.string().trim().min(1).max(3000),
+  options: z.array(z.object({ text: z.string().trim().min(1).max(600), correct: z.boolean().default(false) })).min(2).max(8),
+  explanation: z.string().max(3000).default(""),
+  domain: z.string().max(120).optional(),
+});
+
+export const Ebook = z.object({
+  ...editable, ...publishable,
+  slug: academySlug,
+  title: shortText,
+  subtitle: z.string().max(200).optional(),
+  cert: z.enum(["clf", "saa", "dva", "soa", "other"]).default("other"),
+  certName: z.string().max(160).optional(),
+  examCode: z.string().max(20).optional(),
+  examGuideUrl: url.or(z.literal("")).optional(),
+  examCheckedAt: isoDate.optional(),
+  authorName: z.string().max(120).optional(),
+  authorBio: z.string().max(1200).optional(),
+  description: z.string().max(4000).optional(),
+  cover: z.object({
+    style: z.enum(["band", "grid", "terminal"]).default("band"),
+    accent: z.string().regex(/^#[0-9a-fA-F]{6}$/).default("#3FB950"),
+    background: z.string().regex(/^#[0-9a-fA-F]{6}$/).default("#0D1117"),
+  }).default({}),
+  status: z.enum(["draft", "writing", "review", "ready", "published"]).default("draft"),
+  priceInr: z.number().int().min(0).max(1_000_000).optional(),
+  priceUsd: z.number().int().min(0).max(100_000).optional(),
+  discountPercent: z.number().int().min(0).max(90).optional(),
+  discountEnds: isoDate.optional(),
+  currentVersion: z.string().max(20).optional(),
+  releasedAt: isoDateTime.optional(),
+  /** Contents and counts as of the latest release; this is what the store shows. */
+  toc: z.array(z.object({ title: z.string().max(200), kind: z.string().max(20) })).max(200).default([]),
+  stats: z.object({ chapters: z.number().int(), words: z.number().int(), questions: z.number().int(), pagesEstimate: z.number().int() }).partial().default({}),
+  order: z.number().int().min(0).max(10_000).default(100),
+});
+
+export const EbookChapter = z.object({
+  ...editable, ...publishable,
+  ebookId: z.string(),
+  order: z.number().int().min(0).max(10_000).default(100),
+  title: shortText,
+  kind: z.enum(["chapter", "questions", "scenario", "revision", "mock"]).default("chapter"),
+  domain: z.string().max(120).optional(),
+  status: z.enum(["draft", "review", "final"]).default("draft"),
+  body: z.string().max(60_000).default(""),
+  questions: z.array(ebQuestion).max(80).default([]),
+});
+
+export const EbookRelease = z.object({
+  ...editable,
+  ebookId: z.string(),
+  version: z.string().regex(/^\d+\.\d+\.\d+$/, "Use a version like 1.0.0"),
+  releaseNotes: z.string().max(4000).default(""),
+  releasedAt: isoDateTime,
+  stats: z.object({ chapters: z.number().int(), words: z.number().int(), questions: z.number().int(), pagesEstimate: z.number().int() }).partial().default({}),
+  toc: z.array(z.object({ title: z.string().max(200), kind: z.string().max(20) })).max(200).default([]),
+});

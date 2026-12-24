@@ -42,7 +42,7 @@ export default async function CloudPage() {
       </section>
       <section className="bp-wrap grid gap-4 pb-14 md:grid-cols-2" aria-label="Coming soon">
         <Link href="/academy" className="bp-panel block hover:border-[var(--bp-accent)]"><h2 className="bp-h2">Cloud Academy →</h2><p className="mt-2 text-sm">Service lessons, real-world incident scenarios and quizzes for AWS, DevOps and SRE. Free, no sign-up.</p></Link>
-        <div className="bp-panel"><h2 className="bp-h2">eBooks</h2><p className="mt-2 text-sm">Practical guides from real operations work. Coming soon.</p></div>
+        <Link href="/store" className="bp-panel block hover:border-[var(--bp-accent)]"><h2 className="bp-h2">eBooks →</h2><p className="mt-2 text-sm">AWS certification study guides from real operations work. Coming soon, free samples now.</p></Link>
       </section>
       {brand.about && <section className="bp-wrap pb-14"><div className="bp-panel"><h2 className="bp-h2">About</h2><p className="mt-2">{brand.about}</p></div></section>}
       <footer className="bp-wrap pb-10 text-xs opacity-70">© {new Date().getFullYear()} {brand.name} · <a className="underline" href="https://kuppalamani.github.io">Portfolio</a></footer>

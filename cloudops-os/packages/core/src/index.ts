@@ -17,3 +17,4 @@ export * from "./finops.js";
 export * from "./brands.js";
 export * from "./academy.js";
 export * from "./academy-starter.js";
+export * from "./ebooks.js";
