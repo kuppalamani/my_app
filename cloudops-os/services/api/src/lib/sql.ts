@@ -13,6 +13,8 @@ export interface SqlDb extends Sql {
   close(): Promise<void>;
   /** The node-postgres pool, when there is one (so the host can manage idle connections). */
   pool?: unknown;
+  /** The PGlite instance, when running locally (shared with the sign-in library). */
+  pglite?: unknown;
 }
 
 /**
@@ -96,5 +98,6 @@ export async function pgliteDb(dataDir?: string): Promise<SqlDb> {
     query: (t, p) => serial(() => run(db as unknown as Q).query(t, p)),
     tx: (fn) => serial(() => db.transaction((tx) => fn(run(tx as unknown as Q)))),
     close: () => db.close(),
+    pglite: db,
   };
 }

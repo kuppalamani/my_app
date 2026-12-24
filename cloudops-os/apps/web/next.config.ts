@@ -39,6 +39,10 @@ const config: NextConfig = {
   },
   async headers() {
     return [{
+      // The service worker must always be fetched fresh so updates reach installed phones.
+      source: "/sw.js",
+      headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }, { key: "Service-Worker-Allowed", value: "/" }],
+    }, {
       // Private files set their own stricter sandbox policy.
       source: "/((?!api/files/).*)",
       headers: [{ key: "Content-Security-Policy", value: csp }],

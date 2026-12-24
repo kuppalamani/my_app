@@ -24,7 +24,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
         <h1 className="font-display text-2xl font-semibold">{m.title}</h1>
         <p className="mt-2 text-ink-muted">{m.body}</p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
-          {key !== "denied" && <Link href="/auth/login?next=/app" className="btn btn-primary">Sign in again</Link>}
+          {key !== "denied" && <Link href="/login?next=/app" className="btn btn-primary">Sign in again</Link>}
           <a href={PORTFOLIO_URL} className={key === "denied" ? "btn btn-primary" : "btn btn-quiet"}>Visit the portfolio</a>
         </div>
       </div>

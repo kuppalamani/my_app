@@ -1,6 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { SESSION_COOKIE } from "@/lib/auth-config";
-import { verifySession } from "@/lib/session";
+import { currentSession } from "@/lib/session";
 import { getBackend } from "@/lib/backend";
 import { appOrigin } from "@/lib/auth-config";
 import { deleteFile, extOf, MAX_BYTES, newPath, putFile, TYPES } from "@/lib/files";
@@ -13,8 +12,8 @@ const fail = (status: number, code: string, message: string) => NextResponse.jso
 export async function POST(req: NextRequest) {
   const origin = req.headers.get("origin");
   if (!origin || new URL(origin).host !== req.nextUrl.host) return fail(403, "csrf", "Cross-origin request blocked.");
-  const session = await verifySession(req.cookies.get(SESSION_COOKIE)?.value);
-  if (!session?.isOwner) return fail(401, "unauthenticated", "Sign in as the owner to continue.");
+  const session = await currentSession(req.headers);
+  if (!session?.isOwner || session.needsSecondFactor) return fail(401, "unauthenticated", "Sign in as the owner to continue.");
 
   const form = await req.formData().catch(() => null);
   const file = form?.get("file");

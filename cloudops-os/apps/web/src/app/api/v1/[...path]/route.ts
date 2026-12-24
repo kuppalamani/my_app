@@ -1,6 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { inProcessApi, SESSION_COOKIE } from "@/lib/auth-config";
-import { verifySession } from "@/lib/session";
+import { currentSession } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +21,9 @@ async function handle(req: NextRequest, { params }: { params: Promise<{ path: st
   const token = req.cookies.get(SESSION_COOKIE)?.value;
 
   if (inProcessApi()) {
-    const session = await verifySession(token);
+    const session = await currentSession(req.headers);
+    if (session?.needsSecondFactor)
+      return NextResponse.json({ error: { code: "second_factor_required", message: "Add an authenticator app or a passkey on the account page first." } }, { status: 403 });
     if (!session?.isOwner)
       return NextResponse.json({ error: { code: session ? "forbidden" : "unauthenticated", message: "Sign in as the owner to continue." } }, { status: session ? 403 : 401 });
     const { getBackend } = await import("@/lib/backend");

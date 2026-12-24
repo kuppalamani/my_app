@@ -24,10 +24,11 @@ const SIDEBAR: Array<{ name: string; items: Array<{ href: string; label: string;
   { name: "ops", items: [{ href: "/app/finops", label: "finops", colour: "orange" }] },
 ];
 const FLAT = SIDEBAR.flatMap((g) => g.items);
-const PATH_NAME: Record<string, string> = { "/app": "today" };
+const PATH_NAME: Record<string, string> = { "/app": "today", "/app/account": "account" };
 
 /** Words the command bar understands. Anything else opens search with what was typed. */
 const COMMANDS: Array<[RegExp, string, string]> = [
+  [/^(account|profile|security|password|2fa|passkey)\b/i, "/app/account", "account"],
   [/^(log|learn)\b/i, "/app/learning", "learning"],
   [/^(practi[cs]e|cards?|interview)\b/i, "/app/interviews", "interview vault"],
   [/^(draft|post|social)\b/i, "/app/social", "social studio"],
@@ -112,10 +113,10 @@ function CommandBar() {
   );
 }
 
-function Frame({ children, email, dev }: { children: React.ReactNode; email?: string; dev?: boolean }) {
+function Frame({ children, email, dev, needsSecondFactor }: { children: React.ReactNode; email?: string; dev?: boolean; needsSecondFactor?: boolean }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const path = usePathname();
-  const current = FLAT.find((m) => m.href === path)?.href ?? FLAT.find((m) => m.href !== "/app" && path.startsWith(m.href))?.href;
+  const current = path === "/app/account" ? path : FLAT.find((m) => m.href === path)?.href ?? FLAT.find((m) => m.href !== "/app" && path.startsWith(m.href))?.href;
   const mod: ModuleDef | undefined = MODULES.find((m) => m.href === current);
   useEffect(() => { setMobileOpen(false); }, [path]);
 
@@ -150,7 +151,7 @@ function Frame({ children, email, dev }: { children: React.ReactNode; email?: st
         <SidebarList current={current} badges={badges} />
         <div className="mt-auto flex items-center gap-2.5 border-t border-line px-2 pt-3">
           <span aria-hidden className="flex h-7 w-7 items-center justify-center rounded-full bg-m-green-bg text-xs font-bold text-m-green">M</span>
-          <span className="min-w-0 flex-1 leading-tight"><span className="block truncate text-[13px]">Manikanta</span><span className="block truncate text-[11px] text-ink-faint">{email ?? "cloud ops engineer"}</span></span>
+          <Link href="/app/account" className="min-w-0 flex-1 rounded-md leading-tight hover:bg-tint-strong" aria-current={path === "/app/account" ? "page" : undefined}><span className="block truncate text-[13px]">Manikanta</span><span className="block truncate text-[11px] text-ink-faint">{email ?? "account settings"}</span></Link>
           <form action="/auth/logout" method="post"><button aria-label="Sign out" title="Sign out" className="flex h-9 w-9 items-center justify-center rounded-lg text-ink-muted hover:bg-tint-strong hover:text-ink"><Icon name="signout" size={16} /></button></form>
         </div>
       </aside>
@@ -169,6 +170,7 @@ function Frame({ children, email, dev }: { children: React.ReactNode; email?: st
               <DayNight />
             </div>
           </header>
+          {needsSecondFactor && <p role="alert" className="rounded-lg border border-warn-line bg-warn-bg px-3 py-2 text-[13px]"><b className="text-warn">Security step needed.</b> Add an authenticator app or a passkey on the account page to open the rest of the workspace.</p>}
           <CommandBar />
           <main id="main" className="mt-1">{children}</main>
         </div>
@@ -189,7 +191,7 @@ function Frame({ children, email, dev }: { children: React.ReactNode; email?: st
   );
 }
 
-export function Shell(props: { children: React.ReactNode; email?: string; dev?: boolean }) {
+export function Shell(props: { children: React.ReactNode; email?: string; dev?: boolean; needsSecondFactor?: boolean }) {
   const [qc] = useState(() => new QueryClient({ defaultOptions: { queries: { staleTime: 30_000, retry: 1, refetchOnWindowFocus: false } } }));
   return (
     <QueryClientProvider client={qc}>

@@ -1,14 +1,13 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { SESSION_COOKIE } from "@/lib/auth-config";
-import { verifySession } from "@/lib/session";
+import { currentSession } from "@/lib/session";
 import { getFile } from "@/lib/files";
 
 export const dynamic = "force-dynamic";
 
 /** Serves a private upload to the signed-in owner only. Sandboxed so a file can never run script. */
 export async function GET(req: NextRequest, { params }: { params: Promise<{ path: string[] }> }) {
-  const session = await verifySession(req.cookies.get(SESSION_COOKIE)?.value);
-  if (!session?.isOwner) return NextResponse.json({ error: { code: "unauthenticated", message: "Sign in as the owner to continue." } }, { status: 401 });
+  const session = await currentSession(req.headers);
+  if (!session?.isOwner || session.needsSecondFactor) return NextResponse.json({ error: { code: "unauthenticated", message: "Sign in as the owner to continue." } }, { status: 401 });
   const { path } = await params;
   if (path.some((p) => p === ".." || p.includes("\\"))) return new NextResponse(null, { status: 400 });
   const joined = path.join("/");

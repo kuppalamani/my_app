@@ -12,13 +12,21 @@ import "@fontsource/instrument-serif/400-italic.css";
 import "./globals.css";
 import { cookies } from "next/headers";
 import { parseTheme, THEME_COOKIE } from "@/lib/theme";
+import { PwaRegister } from "@/components/app/PwaRegister";
 
 export const metadata: Metadata = {
   title: { default: "Manikanta Kuppala · Cloud Operations Engineer", template: "%s · Manikanta Kuppala" },
   description: "Cloud Operations Engineer building reliable, observable, secure, and cost-efficient cloud platforms.",
   robots: { index: true, follow: true },
+  applicationName: "CloudOps OS",
+  icons: {
+    icon: [{ url: "/icons/favicon-32.png", sizes: "32x32", type: "image/png" }, { url: "/icons/icon.svg", type: "image/svg+xml" }],
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
+  },
+  appleWebApp: { capable: true, title: "CloudOps", statusBarStyle: "black-translucent" },
+  formatDetection: { telephone: false },
 };
-export const viewport: Viewport = { themeColor: "#0d1117", colorScheme: "light dark" };
+export const viewport: Viewport = { themeColor: "#0d1117", colorScheme: "light dark", viewportFit: "cover" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
@@ -28,6 +36,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[90] btn btn-primary">Skip to content</a>
         <div className="layer-bg" aria-hidden />
         {children}
+        <PwaRegister />
       </body>
     </html>
   );

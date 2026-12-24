@@ -10,7 +10,11 @@ export async function GET(req: NextRequest) {
   let pkce: { verifier: string; state: string; next: string } | null = null;
   try { pkce = JSON.parse(req.cookies.get(PKCE_COOKIE)?.value ?? "null"); } catch { /* treated as missing */ }
   if (!code || !pkce || pkce.state !== state) return NextResponse.redirect(new URL("/?login=expired", req.url));
-  if (authProvider() === "github") return githubCallback(req, code, pkce.next);
+  if (authProvider() === "github") {
+    const { githubLoginEnabled } = await import("@/lib/session");
+    if (!githubLoginEnabled()) return NextResponse.redirect(new URL("/login?github=off", req.url));
+    return githubCallback(req, code, pkce.next);
+  }
 
   const tokenRes = await fetch(`${c.domain}/oauth2/token`, {
     method: "POST",
@@ -48,6 +52,10 @@ async function githubCallback(req: NextRequest, code: string, next: string) {
   const user = (await userRes.json().catch(() => ({}))) as { id?: number; login?: string };
   if (!user.id || String(user.id) !== g.ownerGithubId) return NextResponse.redirect(new URL("/?denied=1", req.url));
   const { token, maxAge } = await issueSession(user.login ?? "owner");
+  try {
+    const { audit } = await import("@/lib/auth");
+    await audit("sign_in_github", { ip: req.headers.get("x-forwarded-for"), userAgent: req.headers.get("user-agent"), detail: { login: user.login } });
+  } catch { /* the activity log is best-effort */ }
   const res = NextResponse.redirect(new URL(next, req.url));
   res.cookies.set(SESSION_COOKIE, token, { httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge });
   res.cookies.delete({ name: PKCE_COOKIE, path: "/auth" });

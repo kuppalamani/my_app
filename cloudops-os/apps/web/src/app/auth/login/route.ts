@@ -9,6 +9,8 @@ export async function GET(req: NextRequest) {
   const next = sanitizeNext(req.nextUrl.searchParams.get("next"));
   if (devBypass()) return NextResponse.redirect(new URL(next, req.url));
   if (authProvider() === "github") {
+    const { githubLoginEnabled } = await import("@/lib/session");
+    if (!githubLoginEnabled()) return NextResponse.redirect(new URL("/login?github=off", req.url));
     const g = github();
     if (!g.clientId || !g.ownerGithubId || g.secret.length < 32)
       return NextResponse.json({ error: "GitHub sign-in is not configured. Set GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET, OWNER_GITHUB_ID and AUTH_SECRET." }, { status: 500 });
