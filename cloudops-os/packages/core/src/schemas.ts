@@ -350,7 +350,7 @@ export const ContentPipelineStep = z.object({
 export const PromptTemplate = z.object({
   ...editable,
   key: z.string().regex(/^[a-z0-9_]+$/).max(60), title: shortText,
-  category: z.enum(["channel", "character", "story", "script", "storyboard", "image", "animation", "audio", "thumbnail", "metadata", "social", "analytics"]),
+  category: z.enum(["channel", "character", "story", "script", "storyboard", "image", "animation", "audio", "thumbnail", "metadata", "social", "analytics", "plan", "research", "safety", "academy", "ebook"]),
   body: longText, variables: z.array(z.string().max(40)).max(30).default([]),
 });
 

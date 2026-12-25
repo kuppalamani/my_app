@@ -83,3 +83,15 @@ describe("teaching content redaction", () => {
     expect(JSON.stringify(out)).toContain("[redacted-ip]");
   });
 });
+
+import { PROMPT_GROUPS, PROMPT_LIBRARY, promptLibraryMarkdown } from "../src/index.js";
+describe("prompt library", () => {
+  it("has unique keys, valid categories and a group for every prompt", () => {
+    expect(new Set(PROMPT_LIBRARY.map((p) => p.key)).size).toBe(PROMPT_LIBRARY.length);
+    for (const p of PROMPT_LIBRARY) {
+      expect(ENTITIES.PromptTemplate.schema.safeParse({ key: p.key, title: p.title, category: p.category, body: p.body }).success, p.key).toBe(true);
+      expect(PROMPT_GROUPS).toContain(p.group as never);
+    }
+    expect(promptLibraryMarkdown()).toContain("## Weekly plan");
+  });
+});
