@@ -389,13 +389,13 @@ function ThisDevice() {
   return (
     <section className={card} aria-labelledby="a7">
       <H2 id="a7" n={7} dot="var(--color-m-green)">this device · app and notifications</H2>
-      {standalone ? <p className="text-[13px]">CloudOps OS is installed on this device. <b className="text-ok">✓</b></p> : installEvt ? (
-        <button className="btn btn-primary h-10 justify-self-start" onClick={install}>Install CloudOps OS on this device</button>
+      {standalone ? <p className="text-[13px]">Mani is installed on this device. <b className="text-ok">✓</b></p> : installEvt ? (
+        <button className="btn btn-primary h-10 justify-self-start" onClick={install}>Install Mani on this device</button>
       ) : (
         <div className="grid gap-1 text-[13px]">
           <p className="font-bold">Install the app</p>
           {ios
-            ? <p className="text-ink-muted">In Safari, tap the Share button, then <b className="text-ink">Add to Home Screen</b>. Open CloudOps OS from the new icon.</p>
+            ? <p className="text-ink-muted">In Safari, tap the Share button, then <b className="text-ink">Add to Home Screen</b>. Open Mani from the new icon.</p>
             : <p className="text-ink-muted">Android: in Chrome, open the ⋮ menu and tap <b className="text-ink">Install app</b>. Laptop: use the install icon at the right of Chrome&apos;s address bar.</p>}
         </div>
       )}
@@ -446,7 +446,7 @@ function EmailCheck({ info, defaultTo }: { info: Info | null; defaultTo: string 
             {e?.configured && <> · from <span className="text-ink-muted">{e.from}</span></>}
           </p>
           {!e?.configured && <p className="text-[13px] text-ink-muted">Add <b className="text-ink">RESEND_API_KEY</b> in Vercel → Settings → Environment Variables (tick Production), then redeploy. Until then no confirmation or reset email can be sent.</p>}
-          {e?.configured && e.testSender && <p className="text-[13px] text-ink-muted">You&apos;re on Resend&apos;s test sender, which only delivers to the email you signed up to Resend with. Use that same email for CloudOps OS, or verify your own domain in Resend and set EMAIL_FROM.</p>}
+          {e?.configured && e.testSender && <p className="text-[13px] text-ink-muted">You&apos;re on Resend&apos;s test sender, which only delivers to the email you signed up to Resend with. Use that same email for your workspace, or verify your own domain in Resend and set EMAIL_FROM.</p>}
           <form onSubmit={send} className="flex flex-wrap items-end gap-2">
             <label className="grid flex-1 gap-1 text-[13px]">Send a test to<input className="field h-10" type="email" value={to} onChange={(ev) => setTo(ev.target.value)} placeholder="you@example.com" /></label>
             <button className="btn btn-primary h-10" disabled={busy || !to}>{busy ? "Sending…" : "Send test email"}</button>

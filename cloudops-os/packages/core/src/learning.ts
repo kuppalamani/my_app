@@ -121,5 +121,7 @@ export function nextTrackStatus(current: string, p: { totalResources: number; co
   if (current === "paused" || current === "archived") return current;
   if (p.totalResources > 0 && p.completedResources === p.totalResources) return "completed";
   if (p.progressPct > 0 && (current === "not_started" || current === "planned" || current === "completed")) return "in_progress";
+  // A completed topic that gains new videos or has one reopened is no longer complete.
+  if (current === "completed") return "planned";
   return current;
 }

@@ -9,12 +9,12 @@ const apiOrigin = process.env.NEXT_PUBLIC_API_ORIGIN ?? "";
 
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' ${dev ? "'unsafe-eval'" : ""} https://challenges.cloudflare.com`,
+  `script-src 'self' 'unsafe-inline' ${dev ? "'unsafe-eval'" : ""} https://challenges.cloudflare.com https://www.youtube.com`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://i.ytimg.com",
   "font-src 'self'",
   `connect-src 'self' ${apiOrigin} ${dev ? "ws:" : ""}`,
-  "frame-src https://challenges.cloudflare.com https://www.youtube-nocookie.com",
+  "frame-src https://challenges.cloudflare.com https://www.youtube-nocookie.com https://www.youtube.com",
   "worker-src 'self' blob:",
   "frame-ancestors 'none'",
   "base-uri 'self'",

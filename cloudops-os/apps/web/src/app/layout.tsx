@@ -18,12 +18,12 @@ export const metadata: Metadata = {
   title: { default: "Manikanta Kuppala · Cloud Operations Engineer", template: "%s · Manikanta Kuppala" },
   description: "Cloud Operations Engineer building reliable, observable, secure, and cost-efficient cloud platforms.",
   robots: { index: true, follow: true },
-  applicationName: "CloudOps OS",
+  applicationName: "Mani",
   icons: {
     icon: [{ url: "/icons/favicon-32.png", sizes: "32x32", type: "image/png" }, { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
     apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
   },
-  appleWebApp: { capable: true, title: "CloudOps", statusBarStyle: "black-translucent" },
+  appleWebApp: { capable: true, title: "Mani", statusBarStyle: "black-translucent" },
   formatDetection: { telephone: false },
 };
 export const viewport: Viewport = { themeColor: "#0d1117", colorScheme: "light dark", viewportFit: "cover" };

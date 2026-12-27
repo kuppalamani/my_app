@@ -74,6 +74,8 @@ export const ENTITIES = {
     name: "LearningTrack", path: "learning-tracks", schema: S.LearningTrack,
     publicFields: ["name", "category", "description", "status", "currentLevel", "targetLevel"],
   },
+  LearningCategory: { name: "LearningCategory", path: "learning-categories", schema: S.LearningCategory, publicFields: NEVER_PUBLIC },
+  Preference: { name: "Preference", path: "preferences", schema: S.Preference, publicFields: NEVER_PUBLIC },
   LearningResource: { name: "LearningResource", path: "learning-resources", schema: S.LearningResource, publicFields: NEVER_PUBLIC },
   LearningActivity: { name: "LearningActivity", path: "learning-activity", schema: S.LearningActivity, publicFields: NEVER_PUBLIC },
   Goal: {

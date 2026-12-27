@@ -130,7 +130,7 @@ export async function buildPdf(book: ExportBook, chapters: ExportChapter[], opts
   doc.setTitle(book.title + (opts.sample ? " (free sample)" : ""));
   if (book.authorName) doc.setAuthor(book.authorName);
   doc.setSubject(book.certName ?? book.title);
-  doc.setCreator("CloudOps OS");
+  doc.setCreator("Learn with Mani");
   const f: Fonts = { reg: await doc.embedFont(StandardFonts.Helvetica), bold: await doc.embedFont(StandardFonts.HelveticaBold), mono: await doc.embedFont(StandardFonts.Courier), ital: await doc.embedFont(StandardFonts.HelveticaOblique), monoBold: await doc.embedFont(StandardFonts.CourierBold) };
   const accent = hexRgb(coverLayout(book).accent);
   const w = new Writer(doc, f, book.title, accent);

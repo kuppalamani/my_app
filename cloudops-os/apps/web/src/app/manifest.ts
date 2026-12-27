@@ -1,11 +1,11 @@
 import type { MetadataRoute } from "next";
 
-/** Makes CloudOps OS installable on Android, iPhone and desktop, opening straight into the workspace. */
+/** Makes Mani (My Workspace) installable on Android, iPhone and desktop, opening straight into the workspace. */
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/app",
-    name: "CloudOps OS",
-    short_name: "CloudOps",
+    name: "Mani · My Workspace",
+    short_name: "Mani",
     description: "Manikanta's private workspace: roster, learning, career, content and FinOps.",
     start_url: "/app?source=pwa",
     scope: "/",

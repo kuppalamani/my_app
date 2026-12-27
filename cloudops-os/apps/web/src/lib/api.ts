@@ -82,6 +82,10 @@ export const api = {
       if (!res.ok) throw new ApiError(res.status, body?.error?.code ?? "upload_failed", body?.error?.message ?? "The upload failed. Try again.");
       return body as { resource: Rec };
     },
+    /** Reports what the embedded player actually played; the server decides completion. */
+    playback: (id: string, body: { ranges: Array<[number, number]>; position?: number; duration?: number; seconds: number; threshold?: number }) =>
+      call<{ resource: Rec; track: Rec | null; completedNow: boolean }>(`learning-resources/${id}/playback`, { method: "POST", body: JSON.stringify(body) }),
+    reopen: (id: string) => call<{ resource: Rec; track: Rec }>(`learning-resources/${id}/reopen`, { method: "POST" }),
     stats: (trackId?: string) => call<LearningStats>(`learning/stats${trackId ? `?trackId=${encodeURIComponent(trackId)}` : ""}`),
   },
 };

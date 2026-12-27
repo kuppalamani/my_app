@@ -11,7 +11,7 @@ export async function POST(req: NextRequest) {
   const s = await currentSession(req.headers);
   if (!s?.isOwner) return NextResponse.json({ error: { code: "unauthenticated", message: "Sign in as the owner to continue." } }, { status: 401 });
   try {
-    const out = await sendPushToAll({ title: "CloudOps OS", body: "Test notification: this device will get your daily shift reminder.", url: "/app", tag: `test-${Date.now()}` });
+    const out = await sendPushToAll({ title: "Mani", body: "Test notification: this device will get your daily shift reminder.", url: "/app", tag: `test-${Date.now()}` });
     return NextResponse.json(out);
   } catch (e) {
     console.error("[push] test failed", e);

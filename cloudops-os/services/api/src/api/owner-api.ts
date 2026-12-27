@@ -62,6 +62,8 @@ export function makeOwnerHandler(repo: Repo, learning: Learning = createLearning
       if (parts[0] === "learning-resources" && parts[1] && method === "POST") {
         if (parts[2] === "complete") return json(200, await learning.completeResource(ctx, parts[1]));
         if (parts[2] === "progress") return json(200, await learning.logProgress(ctx, parts[1], parseBody(event)));
+        if (parts[2] === "playback") return json(200, await learning.playback(ctx, parts[1], parseBody(event)));
+        if (parts[2] === "reopen") return json(200, await learning.reopenResource(ctx, parts[1]));
       }
       if (parts[0] === "learning-tracks" && parts[1] && method === "POST") {
         if (parts[2] === "import-playlist") return json(200, await learning.importPlaylist(ctx, parts[1], parseBody(event)));
@@ -144,6 +146,8 @@ export function makeOwnerHandler(repo: Repo, learning: Learning = createLearning
         // A deleted project takes its milestones with it.
         if (def.name === "Project") for (const m of await repo.listAll(ENTITIES.ProjectMilestone, ownerId, { parentId: id, includeArchived: true })) await repo.softDelete(ENTITIES.ProjectMilestone, ctx, m.id);
         // A deleted book takes its chapters (and their public samples) and release history with it.
+        // A deleted learning topic takes its lessons; learning time history is kept.
+        if (def.name === "LearningTrack") for (const c of await repo.listAll(ENTITIES.LearningResource, ownerId, { parentId: id, includeArchived: true })) await repo.softDelete(ENTITIES.LearningResource, ctx, c.id);
         if (def.name === "Ebook") for (const child of [ENTITIES.EbookChapter, ENTITIES.EbookRelease])
           for (const c of await repo.listAll(child, ownerId, { parentId: id, includeArchived: true })) await repo.softDelete(child, ctx, c.id);
         return json(200, { deleted: true, id });

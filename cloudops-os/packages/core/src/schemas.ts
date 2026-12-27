@@ -143,10 +143,21 @@ export const ProjectMilestone = z.object({
 
 export const LearningStatus = z.enum(["not_started", "planned", "in_progress", "paused", "completed", "archived"]);
 
+export const LearningCategory = z.object({
+  ...editable,
+  name: shortText,
+  order: z.number().int().min(0).max(100_000).default(100),
+});
+
 export const LearningTrack = z.object({
   ...editable, ...publishable,
   name: shortText,
   category: shortText,
+  /** The sidebar category this topic sits in; older topics only have the category name. */
+  categoryId: z.string().max(64).optional(),
+  /** Set for a subtopic: the topic it belongs to. */
+  parentTopicId: z.string().max(64).optional(),
+  order: z.number().int().min(0).max(100_000).default(100),
   description: longText.optional(),
   targetDate: isoDate.optional(),
   priority: Priority.default("medium"),
@@ -174,6 +185,14 @@ export const LearningResource = z.object({
   status: z.enum(["locked", "available", "in_progress", "completed"]).default("available"),
   completedAt: isoDateTime.nullable().default(null),
   syncMode: z.enum(["manual", "youtube_api"]).default("manual"),
+  /** Exact length in seconds, read from the player or the YouTube API. */
+  durationSec: z.number().nonnegative().optional(),
+  /** Parts of the video actually played in the app, in seconds. Server-maintained. */
+  watchedRanges: z.array(z.tuple([z.number(), z.number()])).max(500).default([]),
+  lastPosition: z.number().nonnegative().default(0),
+  bookmarked: z.boolean().default(false),
+  /** True when the owner ticked it done (watched elsewhere), not measured in the player. */
+  completedManually: z.boolean().default(false),
 });
 
 export const LearningActivity = z.object({
@@ -686,4 +705,11 @@ export const EbookRelease = z.object({
   releasedAt: isoDateTime,
   stats: z.object({ chapters: z.number().int(), words: z.number().int(), questions: z.number().int(), pagesEstimate: z.number().int() }).partial().default({}),
   toc: z.array(z.object({ title: z.string().max(200), kind: z.string().max(20) })).max(200).default([]),
+});
+
+/** Small owner settings, one record per key (learning threshold, dashboard layout, …). */
+export const Preference = z.object({
+  ...editable,
+  key: z.string().regex(/^[a-z0-9_.-]{1,60}$/),
+  value: z.unknown(),
 });

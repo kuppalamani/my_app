@@ -37,5 +37,5 @@ async function dailyPush(backend: Awaited<ReturnType<typeof getBackend>>) {
   if (!up || up.start.getTime() - now.getTime() > 24 * 3600 * 1000) return sendPushToAll({ title: "Good morning", body: "No shift in the next 24 hours. Your plans are on the dashboard.", url: "/app", tag: "daily" });
   const t = (d: Date) => d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Kolkata" });
   const name = String(up.shift.shift ?? "shift").replace(/_/g, " ");
-  return sendPushToAll({ title: `Today: ${name} shift ${t(up.start)}–${t(up.end)}`, body: "Open CloudOps OS for tonight's plans.", url: "/app/roster", tag: "daily" });
+  return sendPushToAll({ title: `Today: ${name} shift ${t(up.start)}–${t(up.end)}`, body: "Open your workspace for tonight's plans.", url: "/app/roster", tag: "daily" });
 }

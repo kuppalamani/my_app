@@ -41,7 +41,7 @@ export function PromptLibrary() {
   const download = () => {
     const blob = new Blob([promptLibraryMarkdown(prompts)], { type: "text/markdown" });
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob); a.download = "CloudOps OS prompt library.md"; a.click();
+    a.href = URL.createObjectURL(blob); a.download = "Mani prompt library.md"; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
   const save = async () => {

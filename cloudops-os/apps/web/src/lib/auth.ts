@@ -52,7 +52,7 @@ function options(database: BetterAuthOptions["database"]): BetterAuthOptions {
   const origin = authOrigin();
   const host = new URL(origin).hostname;
   return {
-    appName: "CloudOps OS",
+    appName: "Mani",
     baseURL: origin,
     basePath: "/api/auth",
     secret: github().secret || "dev-secret-only-used-locally-0000000",
@@ -68,7 +68,7 @@ function options(database: BetterAuthOptions["database"]): BetterAuthOptions {
       sendResetPassword: async ({ user, url }) => {
         await sendEmail({
           to: user.email,
-          subject: "Reset your CloudOps OS password",
+          subject: "Reset your Mani workspace password",
           text: `Someone asked to reset the password for ${user.email}.\n\nOpen this link within 30 minutes to choose a new one:\n${url}\n\nIf this wasn't you, ignore this email; your password stays the same.`,
         });
       },
@@ -79,8 +79,8 @@ function options(database: BetterAuthOptions["database"]): BetterAuthOptions {
       sendVerificationEmail: async ({ user, url }) => {
         await sendEmail({
           to: user.email,
-          subject: "Confirm your email for CloudOps OS",
-          text: `Confirm ${user.email} for CloudOps OS by opening this link within 24 hours:\n${url}\n\nIf you didn't ask for this, ignore this email.`,
+          subject: "Confirm your email for your Mani workspace",
+          text: `Confirm ${user.email} for your Mani workspace by opening this link within 24 hours:\n${url}\n\nIf you didn't ask for this, ignore this email.`,
         });
       },
     },
@@ -128,8 +128,8 @@ function options(database: BetterAuthOptions["database"]): BetterAuthOptions {
       },
     },
     plugins: [
-      twoFactor({ issuer: "CloudOps OS", backupCodeOptions: { amount: 10 } }),
-      passkey({ rpID: host, rpName: "CloudOps OS", origin }),
+      twoFactor({ issuer: "Mani", backupCodeOptions: { amount: 10 } }),
+      passkey({ rpID: host, rpName: "Mani", origin }),
       nextCookies(),
     ],
   };

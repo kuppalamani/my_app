@@ -68,7 +68,7 @@ export function LoginForm({ next, github, notice, firstTime = false }: { next: s
     return (
       <AuthFrame path="login/2fa" title="Enter your code">
         <form onSubmit={verify} className="grid gap-4" noValidate>
-          <p className="text-[13px] text-ink-muted">{backup ? "Enter one of the backup codes you saved when you turned on two-factor sign-in. Each works once." : "Open your authenticator app and enter the 6-digit code for CloudOps OS."}</p>
+          <p className="text-[13px] text-ink-muted">{backup ? "Enter one of the backup codes you saved when you turned on two-factor sign-in. Each works once." : "Open your authenticator app and enter the 6-digit code for Mani (older setups show it as CloudOps OS)."}</p>
           <Field id="code" label={backup ? "Backup code" : "6-digit code"} inputMode={backup ? "text" : "numeric"} autoComplete="one-time-code" autoFocus required
             value={code} onChange={(e) => setCode(e.target.value)} aria-invalid={!!error} />
           <label className="flex items-center gap-2 text-[13px]"><input type="checkbox" checked={trust} onChange={(e) => setTrust(e.target.checked)} /> Trust this device for 30 days</label>

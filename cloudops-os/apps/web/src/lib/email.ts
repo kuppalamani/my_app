@@ -7,7 +7,7 @@ import "server-only";
  */
 export async function sendEmail(msg: { to: string; subject: string; text: string }): Promise<void> {
   const key = process.env.RESEND_API_KEY;
-  const from = process.env.EMAIL_FROM || "CloudOps OS <onboarding@resend.dev>";
+  const from = process.env.EMAIL_FROM || "Mani <onboarding@resend.dev>";
   if (!key) {
     if (process.env.NODE_ENV === "production") {
       console.error(`[email] not sent to ${msg.to}: RESEND_API_KEY is not set`);
@@ -32,6 +32,6 @@ export async function sendEmail(msg: { to: string; subject: string; text: string
 /** Where email setup stands, for the account page. Never returns the key itself. */
 export const emailStatus = () => ({
   configured: !!process.env.RESEND_API_KEY,
-  from: process.env.EMAIL_FROM || "CloudOps OS <onboarding@resend.dev>",
+  from: process.env.EMAIL_FROM || "Mani <onboarding@resend.dev>",
   testSender: !process.env.EMAIL_FROM,
 });

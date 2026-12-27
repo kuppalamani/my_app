@@ -15,7 +15,7 @@ export async function POST(req: NextRequest) {
   if (!parsed.success) return NextResponse.json({ error: { code: "validation_failed", message: "Enter a valid email address." } }, { status: 422 });
   const status = emailStatus();
   try {
-    await sendEmail({ to: parsed.data.to, subject: "CloudOps OS test email", text: "This is a test from your CloudOps OS account page. If you can read this, confirmation and password-reset emails will reach you too." });
+    await sendEmail({ to: parsed.data.to, subject: "Mani workspace test email", text: "This is a test from your Mani account page. If you can read this, confirmation and password-reset emails will reach you too." });
     return NextResponse.json({ ok: true, ...status });
   } catch (e) {
     return NextResponse.json({ ok: false, ...status, message: (e as Error).message }, { status: 200 });

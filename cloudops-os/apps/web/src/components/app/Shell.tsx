@@ -97,7 +97,7 @@ function CommandBar() {
     const c = cmd.trim();
     if (!c) return;
     setCmd("");
-    if (c === "help" || c === "?") { setReply("try: log · practise · draft · roster · goal · cost · 1–11"); return; }
+    if (c === "help" || c === "?") { setReply("try: log · practise · draft · roster · goal · cost · 1–15"); return; }
     const num = Number(c);
     if (Number.isInteger(num) && FLAT[num - 1]) { setReply(`→ ${FLAT[num - 1]!.label}`); router.push(FLAT[num - 1]!.href); return; }
     const hit = COMMANDS.find(([re]) => re.test(c));
@@ -109,7 +109,7 @@ function CommandBar() {
     <form onSubmit={run} className="flex items-center gap-2.5 rounded-[10px] border border-line bg-midnight px-3 focus-within:border-signal">
       <label htmlFor="cmd" className="font-bold text-ok">❯<span className="sr-only">Command</span></label>
       <input id="cmd" value={cmd} onChange={(e) => setCmd(e.target.value)} autoComplete="off" spellCheck={false}
-        placeholder="log 2h terraform · practise · draft post · roster · 1–11"
+        placeholder="log 2h terraform · practise · draft post · roster · 1–15"
         className="h-11 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-ink-faint" />
       <span className="hidden shrink-0 text-xs text-ink-muted sm:inline" aria-live="polite">{reply || "type help"}</span>
       <kbd className="hidden shrink-0 rounded border border-line px-1.5 text-[11px] text-ink-muted md:inline">Ctrl K</kbd>
@@ -151,7 +151,7 @@ function Frame({ children, email, dev, needsSecondFactor }: { children: React.Re
   return (
     <div className="relative z-10 flex min-h-svh">
       <aside className="chrome sticky top-0 hidden h-svh w-[248px] shrink-0 flex-col gap-4 overflow-y-auto border-r px-3 py-4 md:flex" aria-label="Workspace">
-        <Link href="/app" className="px-2 text-sm font-bold"><span className="text-ok">mani</span><span className="text-ink-faint">@</span><span className="text-signal">cloudops-os</span></Link>
+        <Link href="/app" className="px-2 text-sm font-bold"><span className="text-ink">Mani</span> <span className="font-normal text-ink-muted">· My Workspace</span></Link>
         <SidebarList current={current} badges={badges} />
         <div className="mt-auto flex items-center gap-2.5 border-t border-line px-2 pt-3">
           <span aria-hidden className="flex h-7 w-7 items-center justify-center rounded-full bg-m-green-bg text-xs font-bold text-m-green">M</span>
@@ -184,7 +184,7 @@ function Frame({ children, email, dev, needsSecondFactor }: { children: React.Re
         <>
           <div className="scrim md:hidden" onClick={() => setMobileOpen(false)} aria-hidden />
           <aside className="chrome fixed inset-y-0 left-0 z-[61] flex w-72 flex-col gap-4 overflow-y-auto border-r px-3 py-4 md:hidden" aria-label="Workspace menu">
-            <div className="flex items-center justify-between px-2"><span className="text-sm font-bold"><span className="text-ok">mani</span><span className="text-ink-faint">@</span><span className="text-signal">cloudops-os</span></span>
+            <div className="flex items-center justify-between px-2"><span className="text-sm font-bold"><span className="text-ink">Mani</span> <span className="font-normal text-ink-muted">· My Workspace</span></span>
               <button onClick={() => setMobileOpen(false)} aria-label="Close menu" className="flex h-10 w-10 items-center justify-center rounded-lg hover:bg-tint-strong">✕</button></div>
             <SidebarList current={current} badges={badges} onPick={() => setMobileOpen(false)} />
             <form action="/auth/logout" method="post" className="mt-auto"><button className="flex min-h-10 w-full items-center gap-2.5 rounded-lg px-2 text-[13px] text-ink-muted hover:bg-tint-strong"><Icon name="signout" size={16} />sign out</button></form>

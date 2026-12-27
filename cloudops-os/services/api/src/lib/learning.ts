@@ -1,3 +1,4 @@
+import { DEFAULT_COMPLETION_THRESHOLD, isWatchedEnough, mergeRanges, uniqueSeconds, type Range } from "@cloudops/core";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import {
@@ -72,8 +73,9 @@ export function createLearning(repo: Repo, deps: { youtube?: YouTubeClient; now?
     const minutesLeft = Math.max(0, Number(r.totalMinutes ?? 0) - Number(r.watchedMinutes ?? 0));
     const itemsLeft = Math.max(0, total - Number(r.completedItems ?? 0));
     const resource = await repo.saveServerFields(R, ctx, r, {
-      status: "completed", completedItems: total, watchedMinutes: Number(r.totalMinutes ?? 0), completedAt: now().toISOString(),
+      status: "completed", completedItems: total, watchedMinutes: Number(r.totalMinutes ?? 0), completedAt: now().toISOString(), completedManually: true,
     }, "complete");
+    // Ticked as watched elsewhere: the owner's own word, so the video's remaining length counts as study time.
     await logActivity(ctx, String(r.trackId), r.id, minutesLeft || 1, itemsLeft || 1);
     const { track, unlocked } = await recomputeTrack(ctx, String(r.trackId));
     return { resource, track, unlocked, alreadyCompleted: false };
@@ -107,6 +109,55 @@ export function createLearning(repo: Repo, deps: { youtube?: YouTubeClient; now?
     await logActivity(ctx, String(r.trackId), r.id, b.minutes ?? Math.max(0, watched - prevMin), Math.max(0, items - prevItems));
     const { track, unlocked } = await recomputeTrack(ctx, String(r.trackId));
     return { resource, track, unlocked };
+  }
+
+  const PlaybackBody = z.object({
+    /** Segments played since the last report, in seconds of video time. */
+    ranges: z.array(z.tuple([z.number().min(0), z.number().min(0)])).max(200).default([]),
+    position: z.number().min(0).max(86_400).optional(),
+    duration: z.number().positive().max(86_400).optional(),
+    /** Real seconds spent watching since the last report (counts towards learning time). */
+    seconds: z.number().min(0).max(3600).default(0),
+    threshold: z.number().min(0.5).max(1).optional(),
+  }).strict();
+
+  /**
+   * Records what was actually played in the embedded player. Completion needs the unique watched
+   * share to reach the threshold, so opening a video or jumping to the end never completes it.
+   */
+  async function playback(ctx: RepoCtx, id: string, body: unknown) {
+    const parsed = PlaybackBody.safeParse(body);
+    if (!parsed.success)
+      throw new HttpError(422, "validation_failed", "Playback report was not understood.", parsed.error.issues.map((i) => ({ field: i.path.join("."), message: i.message })));
+    const b = parsed.data;
+    const r = await repo.get(R, ctx.ownerId, id);
+    const duration = b.duration ?? (Number(r.durationSec ?? 0) || undefined);
+    const ranges = mergeRanges([...((r.watchedRanges as Range[] | undefined) ?? []), ...(b.ranges as Range[])]).slice(-500);
+    const unique = uniqueSeconds(ranges, duration);
+    const done = r.status === "completed" || (duration ? isWatchedEnough(ranges, duration, b.threshold ?? DEFAULT_COMPLETION_THRESHOLD) : false);
+    const resource = await repo.saveServerFields(R, ctx, r, {
+      watchedRanges: ranges,
+      ...(b.position !== undefined ? { lastPosition: b.position } : {}),
+      ...(duration ? { durationSec: duration, totalMinutes: Math.round((duration / 60) * 10) / 10 } : {}),
+      watchedMinutes: Math.round((unique / 60) * 10) / 10,
+      status: done ? "completed" : r.status === "locked" ? "locked" : unique > 0 ? "in_progress" : r.status,
+      ...(done ? { completedItems: Number(r.totalItems ?? 1) } : {}),
+      ...(done && !r.completedAt ? { completedAt: now().toISOString() } : {}),
+    }, "playback");
+    const minutes = Math.floor(b.seconds / 60);
+    if (minutes > 0) await logActivity(ctx, String(r.trackId), r.id, minutes, done && r.status !== "completed" ? 1 : 0);
+    const changed = done !== (r.status === "completed") || r.status !== resource.status;
+    const track = changed ? (await recomputeTrack(ctx, String(r.trackId))).track : null;
+    return { resource, track, completedNow: done && r.status !== "completed" };
+  }
+
+  /** Undo a completion (for example ticked by mistake); keeps the watched history. */
+  async function reopenResource(ctx: RepoCtx, id: string) {
+    const r = await repo.get(R, ctx.ownerId, id);
+    const watched = Number(r.watchedMinutes ?? 0);
+    const resource = await repo.saveServerFields(R, ctx, r, { status: watched > 0 ? "in_progress" : "available", completedAt: null, completedItems: 0, completedManually: false }, "reopen");
+    const { track } = await recomputeTrack(ctx, String(r.trackId));
+    return { resource, track };
   }
 
   async function stats(ownerId: string, trackId?: string) {
@@ -160,6 +211,6 @@ export function createLearning(repo: Repo, deps: { youtube?: YouTubeClient; now?
     return { imported: created, skipped: videos.length - created, source, track: saved };
   }
 
-  return { recomputeTrack, completeResource, logProgress, stats, importPlaylist };
+  return { recomputeTrack, completeResource, logProgress, stats, importPlaylist, playback, reopenResource };
 }
 export type Learning = ReturnType<typeof createLearning>;
