@@ -10,8 +10,7 @@ export default async function LabIndex() {
   const scenarios = await getScenarios();
   return (
     <section className="bp-wrap py-10">
-      <p className="bp-prompt" aria-hidden>~/academy/lab $ tail -f incidents.log</p>
-      <h1 className="ac-h1 mt-3">CloudOps Scenario Lab</h1>
+      <h1 className="ac-h1">CloudOps Scenario Lab</h1>
       <p className="mt-3 max-w-[64ch] text-lg text-ink-muted">Each incident gives you the business impact, architecture, symptoms, logs and metrics. Decide what is really wrong, submit, then read the full analysis: root cause, mitigation, permanent fix and how to prevent it.</p>
       {!scenarios.length && <p className="bp-empty mt-8">The first incidents are being reviewed. Check back soon.</p>}
       <ul className="mt-8 grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))]">
