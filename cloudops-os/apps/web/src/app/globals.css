@@ -363,3 +363,6 @@ p { text-wrap: pretty; }
 }
 @media (max-width: 520px) { .lw-node-l { display: none; } .lw-long { display: none; } .lw-zone em { font-size: 9px; } .lw-arch-box { aspect-ratio: 4 / 3.4; margin: 8px; } }
 @media (prefers-reduced-motion: reduce) { .lw-card-link, .lw-node-ic, .lw-btn { transition: none; } .lw-card-link:hover { transform: none; } }
+
+/* Home dashboard: grids without explicit columns get one shrinkable column, so long titles truncate instead of widening the page. */
+.dash.grid:not([class*="grid-cols"]), .dash .grid:not([class*="grid-cols"]) { grid-template-columns: minmax(0, 1fr); }

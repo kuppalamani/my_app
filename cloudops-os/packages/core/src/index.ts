@@ -20,3 +20,4 @@ export * from "./academy-starter.js";
 export * from "./ebooks.js";
 export * from "./prompt-library.js";
 export * from "./learning-catalog.js";
+export * from "./dashboard.js";
