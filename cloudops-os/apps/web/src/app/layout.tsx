@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import "@fontsource-variable/dm-sans";
 import "@fontsource/jetbrains-mono/400.css";
 import "@fontsource/jetbrains-mono/500.css";
 import "@fontsource/jetbrains-mono/700.css";
@@ -26,7 +27,7 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "Mani", statusBarStyle: "black-translucent" },
   formatDetection: { telephone: false },
 };
-export const viewport: Viewport = { themeColor: "#0d1117", colorScheme: "light dark", viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: [{ media: "(prefers-color-scheme: light)", color: "#c5d5de" }, { media: "(prefers-color-scheme: dark)", color: "#061118" }], colorScheme: "light dark", viewportFit: "cover" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);

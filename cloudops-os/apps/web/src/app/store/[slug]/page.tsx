@@ -5,6 +5,7 @@ import { CHAPTER_KIND_LABEL, type ChapterKind } from "@cloudops/core";
 import { getPublicBook } from "@/lib/ebooks/load";
 import { coverDataUrl } from "@/lib/ebooks/cover";
 import { Prose } from "@/components/academy/Prose";
+import { getStore } from "@/lib/store";
 import { Price } from "../Price";
 
 export const revalidate = 300;
@@ -19,6 +20,7 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
   const found = await getPublicBook(slug);
   if (!found) notFound();
   const { book: b, samples } = found;
+  const sale = await (await getStore())?.forSale(slug).catch(() => null);
   const toc: Array<{ title: string; kind: string }> = b.toc ?? [];
   const sampleTitles = new Set(samples.map((s) => s.title));
   return (
@@ -27,8 +29,11 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={coverDataUrl(b)} alt={`Cover of ${b.title}`} className="w-full rounded-[10px] border border-line shadow" />
         <div className="ac-panel mt-5 grid gap-3 p-4">
-          <p className="text-sm"><Price b={b} /></p>
-          <button className="ac-btn" disabled aria-disabled>Coming soon</button>
+          <p className="text-sm"><Price b={b} onSale={!!sale} /></p>
+          {sale
+            // A full page load on purpose: only the checkout page may run the payment script.
+            ? <><a className="ac-btn" href={`/store/${b.slug}/buy`}>Buy now</a><p className="text-xs text-ink-muted">PDF and EPUB, sent to your email. Pay by UPI, card or net banking.</p></>
+            : <button className="ac-btn" disabled>Coming soon</button>}
           {samples.length > 0 && <>
             <p className="text-sm font-semibold">Free sample ({samples.length} chapter{samples.length > 1 ? "s" : ""})</p>
             <div className="flex gap-2"><a className="ac-btn-quiet flex-1" href={`/store/${b.slug}/sample?format=pdf`}>PDF</a><a className="ac-btn-quiet flex-1" href={`/store/${b.slug}/sample?format=epub`}>EPUB</a></div>

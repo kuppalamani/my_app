@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { CERT_LABEL, CERTS, LEVEL_LABEL, type Cert, type Level } from "@cloudops/core";
+import { explainerByKey, CERT_LABEL, CERTS, LEVEL_LABEL, type Cert, type Level } from "@cloudops/core";
 import { getLessons, getQuestionsForPage, getScenarios } from "@/lib/academy-public";
+import { getStore } from "@/lib/store";
 import { getPublicBooks } from "@/lib/ebooks/load";
 import { coverDataUrl } from "@/lib/ebooks/cover";
 import { DOMAIN_LABEL, ACADEMY_DOMAINS, type DomainKey } from "@cloudops/core";
@@ -42,6 +43,7 @@ const NODES: Array<{ id: string; svc: string; label: string; x: number; y: numbe
 export default async function LearnWithMani() {
   const [lessons, scenarios, questions, books] = await Promise.all([getLessons(), getScenarios(), getQuestionsForPage(), getPublicBooks().catch(() => [])]);
   const svcText = (x: { service: string; tags?: string[] }) => [x.service, ...(x.tags ?? [])].join(" ");
+  const storeOpen = !!(await getStore())?.ready();
   const pathLessons = (domains: string[], svc: string[]) => lessons.filter((l) => domains.includes(l.domain) || svc.some((k) => matchesService(serviceByKey.get(k)!, l.service)));
   const counts = (domains: string[], svc: string[]) => ({
     first: pathLessons(domains, svc)[0],
@@ -65,9 +67,9 @@ export default async function LearnWithMani() {
           <div>
             <p className="text-sm font-semibold text-[#FFB547]">Learn with Mani</p>
             <h1 className="lw-h1 mt-3">Learn Cloud. Build Skills. Solve Real Problems.</h1>
-            <p className="mt-5 max-w-[52ch] text-lg text-[#C9D4E5]">Practical AWS, DevOps and SRE lessons, quizzes that explain every answer, and production incidents to solve. Free, and no sign-up.</p>
+            <p className="mt-5 max-w-[52ch] text-lg text-[#C9D4E5]">Every AWS topic the same way: watch a short visual explanation, read the lesson, then take a quiz that explains every answer. Free, and no sign-up.</p>
             <div className="mt-7 flex flex-wrap gap-3">
-              <Link href="#paths" className="lw-btn lw-btn-primary lw-btn-lg">Start learning</Link>
+              <Link href="#services" className="lw-btn lw-btn-primary lw-btn-lg">Pick a topic</Link>
               <Link href="#quiz" className="lw-btn lw-btn-ghost lw-btn-lg">Try a quick quiz</Link>
             </div>
             <dl className="mt-9 flex flex-wrap gap-x-8 gap-y-3">
@@ -86,7 +88,7 @@ export default async function LearnWithMani() {
       {/* Services */}
       <section id="services" className="lw-band">
         <div className="lw-wrap">
-          <div className="lw-head"><h2 className="lw-h2">AWS services, explained for real work</h2><p>Each service links to its lessons and practice questions.</p></div>
+          <div className="lw-head"><h2 className="lw-h2">Pick an AWS topic</h2><p>Each one has a visual explanation, a written lesson and a quiz at the end.</p></div>
           <ul className="mt-8 grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))]">
             {AWS_SERVICES.map((s) => {
               const ls = lessons.filter((x) => matchesService(s, x.service)), l = ls.length, q = questions.filter((x) => matchesService(s, svcText(x))).length;
@@ -97,7 +99,7 @@ export default async function LearnWithMani() {
                     <span className="min-w-0">
                       <span className="block font-semibold">{s.name}</span>
                       <span className="mt-0.5 block text-sm text-[var(--lw-muted)]">{s.what}</span>
-                      <span className="mt-2 block text-xs text-[var(--lw-faint)]">{l ? `${l} lesson${l > 1 ? "s" : ""}` : "Lessons coming"}{q ? ` · ${q} question${q > 1 ? "s" : ""}` : ""}</span>
+                      <span className="mt-2 block text-xs text-[var(--lw-faint)]">{l ? [ls.some((x) => x.videoUrl) ? "Video" : "", explainerByKey(s.key) ? "Visual" : "", "Lesson", q ? `${q} quiz question${q > 1 ? "s" : ""}` : ""].filter(Boolean).join(" · ") : q ? `${q} quiz question${q > 1 ? "s" : ""} · lesson coming` : "Coming soon"}</span>
                     </span>
                   </Link>
                 </li>
@@ -145,7 +147,7 @@ export default async function LearnWithMani() {
                       <span className="flex items-center gap-3">{s ? <AwsIcon k={s.key} size={36} /> : null}<span className="text-xs text-[var(--lw-muted)]">{l.service} · {LEVEL_LABEL[l.level as Level] ?? l.level}</span></span>
                       <span className="mt-3 text-lg font-semibold leading-snug">{l.title}</span>
                       {l.summary && <span className="mt-1 text-sm text-[var(--lw-muted)]">{l.summary}</span>}
-                      <span className="mt-auto pt-4 text-xs text-[var(--lw-faint)]">{l.sections?.length ?? 0} sections{l.videoUrl ? " · video" : ""}</span>
+                      <span className="mt-auto pt-4 text-xs text-[var(--lw-faint)]">{[l.videoUrl ? "Video" : "", s && explainerByKey(s.key) ? "Visual explanation" : "", questions.some((x) => x.service === l.service) ? "Quiz" : ""].filter(Boolean).join(" · ")}</span>
                     </Link>
                   </li>
                 );
@@ -214,7 +216,7 @@ export default async function LearnWithMani() {
       {/* eBooks */}
       <section className="lw-band lw-band-soft">
         <div className="lw-wrap grid items-center gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
-          <div className="lw-head"><h2 className="lw-h2">Study guides</h2><p>In-depth eBooks for certification study, with free sample chapters. Purchases aren&apos;t open yet.</p>
+          <div className="lw-head"><h2 className="lw-h2">Study guides</h2><p>In-depth eBooks for certification study, with free sample chapters.{storeOpen ? "" : " Purchases aren't open yet."}</p>
             <Link href="/store" className="lw-btn lw-btn-quiet mt-5 inline-flex">See the eBooks</Link></div>
           {books.length ? (
             <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3">

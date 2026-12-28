@@ -151,6 +151,7 @@ export const ENTITIES = {
     publicFields: ["ebookId", "order", "title", "kind", "domain", "body", "questions"],
     validate: (r) => (r.visibility && r.visibility !== "private" ? claimIssues(String(r.body ?? "")).join(" ") || academyPublicBlock(r) : null),
   },
+  BookOrder: { name: "BookOrder", path: "book-orders", schema: S.BookOrder, publicFields: NEVER_PUBLIC, serverOnly: true },
   EbookRelease: { name: "EbookRelease", path: "ebook-releases", schema: S.EbookRelease, publicFields: NEVER_PUBLIC },
   ContentItem: {
     name: "ContentItem", path: "content-items", schema: S.ContentItem,

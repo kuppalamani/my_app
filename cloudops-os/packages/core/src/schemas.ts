@@ -707,6 +707,18 @@ export const EbookRelease = z.object({
   toc: z.array(z.object({ title: z.string().max(200), kind: z.string().max(20) })).max(200).default([]),
 });
 
+/** A sale, written only by the server after checking with the payment provider. No card data is ever held. */
+export const BookOrder = z.object({
+  ...editable,
+  ebookId: z.string(), slug: z.string().max(120), title: z.string().max(300), bookVersion: z.string().max(20).optional(),
+  email: z.string().email().max(200),
+  amountPaise: z.number().int().min(100), currency: z.literal("INR"),
+  status: z.enum(["created", "paid", "refunded", "failed"]).default("created"),
+  providerOrderId: z.string().max(80), providerPaymentId: z.string().max(80).optional(),
+  paidAt: isoDateTime.optional(), refundedAt: isoDateTime.optional(), emailedAt: isoDateTime.optional(),
+  downloads: z.number().int().min(0).default(0), lastDownloadAt: isoDateTime.optional(),
+});
+
 /** Small owner settings, one record per key (learning threshold, dashboard layout, …). */
 export const Preference = z.object({
   ...editable,

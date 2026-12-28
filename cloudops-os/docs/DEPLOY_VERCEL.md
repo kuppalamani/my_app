@@ -148,6 +148,31 @@ npm run dev:local                               # seeds a local Postgres (PGlite
 
 Open http://localhost:3000/app. Data lives in `apps/web/.data/`; delete that folder to start over.
 
+## The learning site on its own domain
+
+1. In Vercel, open the project's Domains page and add the learning address, for example `learn.example.com`.
+2. Set `LEARN_HOST=learn.example.com` and `NEXT_PUBLIC_LEARN_URL=https://learn.example.com`, then redeploy.
+3. In the workspace, open Academy, add the starter lessons, check each one, and publish it.
+
+That address shows only lessons, quizzes and the store. The workspace and its API do not answer there.
+Without `LEARN_HOST`, the site stays at `/academy` on the main address.
+
+## Opening the eBook store
+
+The store says "Coming soon" until every setting below exists. `/app/ebooks/orders` shows what is missing.
+
+1. In Razorpay (test mode first), create API keys: `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`.
+2. Add a webhook to `https://<site>/api/store/webhook` with the events `payment.captured`, `payment.failed`,
+   `order.paid` and `refund.processed`. Put its secret in `RAZORPAY_WEBHOOK_SECRET`.
+3. Set `STORE_LINK_SECRET` (`openssl rand -base64 48`), `RESEND_API_KEY` and `EMAIL_FROM`.
+4. Set `STORE_OPEN=true`, redeploy, and buy a book with a Razorpay test payment. Check the email, both downloads
+   and a refund.
+5. Replace the test keys and webhook secret with live ones.
+
+A book can be bought only when it is public, published, priced, and every chapter is final. To close the store,
+set `STORE_OPEN=false` and redeploy; earlier buyers keep their downloads. Changing `STORE_LINK_SECRET` breaks
+links already sent.
+
 ## Troubleshooting
 
 - **"GitHub sign-in is not configured"**: one of `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`,

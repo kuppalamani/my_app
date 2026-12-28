@@ -387,7 +387,7 @@ export function Roster() {
               })}
             </div>
           )}
-          <p className="mt-3 text-xs text-ink-faint">Tap a day to change its shift or add plans. Night shifts are tinted green, on-call days amber, days off dashed. The purple number is how many plans that day has.</p>
+          <p className="mt-3 text-xs text-ink-faint">Tap a day to change its shift or add plans. Night shifts are tinted green, on-call days amber, days off dashed. The number in the corner is how many plans that day has.</p>
         </section>
 
         <aside className="grid content-start gap-4">

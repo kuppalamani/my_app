@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ACADEMY_DOMAINS, CERTS, CERT_LABEL, DOMAIN_LABEL, KIND_LABEL, LESSON_SECTIONS, LEVELS, LEVEL_LABEL, QUESTION_KINDS,
-  STARTER_LESSONS, STARTER_QUESTIONS, STARTER_SCENARIOS, questionIssues, slugify, starterQuestionRecord,
+  ALL_STARTER_LESSONS, ALL_STARTER_QUESTIONS, STARTER_SCENARIOS, questionIssues, slugify, starterQuestionRecord,
 } from "@cloudops/core";
 import { api, type Rec } from "@/lib/api";
 import { Dialog } from "@/components/app/Dialog";
@@ -311,9 +311,9 @@ function Starter({ lessons, scenarios, questions }: { lessons: Rec[]; scenarios:
   const toast = useToast();
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(0);
-  const newL = STARTER_LESSONS.filter((l) => !lessons.some((r) => r.slug === l.slug));
+  const newL = ALL_STARTER_LESSONS.filter((l) => !lessons.some((r) => r.slug === l.slug));
   const newS = STARTER_SCENARIOS.filter((x) => !scenarios.some((r) => r.slug === x.slug));
-  const newQ = STARTER_QUESTIONS.filter((q) => !questions.some((r) => r.starterKey === q.key));
+  const newQ = ALL_STARTER_QUESTIONS.filter((q) => !questions.some((r) => r.starterKey === q.key));
   const total = newL.length + newS.length + newQ.length;
   const load = async () => {
     setBusy(true); setDone(0);
@@ -334,9 +334,9 @@ function Starter({ lessons, scenarios, questions }: { lessons: Rec[]; scenarios:
         <h2 className="font-semibold">Starter pack</h2>
         <p className="mt-2 text-sm text-ink-muted">Ready-made content to get the Academy going. It is added as <b>private drafts</b>: nothing appears publicly until you read it and press Publish.</p>
         <ul className="mt-4 grid gap-2 text-sm">
-          <li>• {STARTER_LESSONS.length} lessons ({STARTER_LESSONS.map((l) => l.service).join(", ")}), 17 sections each</li>
+          <li>• {ALL_STARTER_LESSONS.length} lessons ({ALL_STARTER_LESSONS.map((l) => l.service).join(", ")}), each with an animated explanation and a quiz</li>
           <li>• {STARTER_SCENARIOS.length} Scenario Lab incidents (ALB 502, Lambda throttling, RDS connections, retry storm, API Gateway 429, CrashLoopBackOff)</li>
-          <li>• {STARTER_QUESTIONS.length} quiz questions across AWS, DevOps, SRE, platform and AI</li>
+          <li>• {ALL_STARTER_QUESTIONS.length} quiz questions across AWS, DevOps, SRE, platform and AI</li>
         </ul>
         <div className="mt-5 flex flex-wrap items-center gap-3">
           <button className="btn btn-primary" disabled={busy || !total} onClick={load}>{busy ? `Adding… ${done} of ${total}` : total ? `Add ${total} drafts` : "All starter items added"}</button>

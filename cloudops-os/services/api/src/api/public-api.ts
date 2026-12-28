@@ -1,10 +1,11 @@
 import type { APIGatewayProxyEventV2, APIGatewayProxyResultV2 } from "aws-lambda";
 import { z } from "zod";
-import { PutCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
-import { randomUUID, createHash, timingSafeEqual } from "node:crypto";
+import { PutCommand } from "@aws-sdk/lib-dynamodb";
+import { randomUUID, timingSafeEqual } from "node:crypto";
 import { createRepo } from "../lib/repo.js";
 import { HttpError, json, parseBody, requestIds } from "../lib/http.js";
 import { logger } from "../lib/log.js";
+import { hitLimit } from "../lib/rate-limit.js";
 import { LAB_SOLUTION_FIELDS, stripAnswers } from "@cloudops/core";
 
 type Doc = Parameters<typeof createRepo>[0];
@@ -52,23 +53,7 @@ export function makePublicHandler(doc: Doc, table: string, deps: { turnstileSecr
   return ((await res.json()) as { success?: boolean }).success === true;
 }
 
-  async function rateLimit(ip: string, limitPerHour = 5) {
-  const bucket = new Date().toISOString().slice(0, 13);
-  const key = createHash("sha256").update(ip).digest("hex").slice(0, 32);
-  try {
-    await doc.send(new UpdateCommand({
-      TableName: table, Key: { PK: `RATE#${key}`, SK: bucket },
-      UpdateExpression: "ADD hits :one SET #ttl = :ttl",
-      ConditionExpression: "attribute_not_exists(hits) OR hits < :max",
-      ExpressionAttributeNames: { "#ttl": "ttl" },
-      ExpressionAttributeValues: { ":one": 1, ":max": limitPerHour, ":ttl": Math.floor(Date.now() / 1000) + 7200 },
-    }));
-  } catch (e) {
-    if ((e as Error).name === "ConditionalCheckFailedException")
-      throw new HttpError(429, "rate_limited", "Too many messages from this network. Try again in an hour.");
-    throw e;
-  }
-}
+  const rateLimit = (ip: string) => hitLimit(doc, table, ip, 5, "Too many messages from this network. Try again in an hour.");
 
   const withoutAnswers = (i: Record<string, unknown>) => {
     if (i.entity === "QuizQuestion") return { ...stripAnswers(i as never), entity: i.entity };

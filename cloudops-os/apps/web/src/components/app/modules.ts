@@ -13,4 +13,10 @@ export const MODULES: ModuleDef[] = [
   { href: "/app/social", label: "Social studio", group: "Create", phase: 4, built: true, summary: "Drafts, approvals, scheduling and publishing." },
   { href: "/app/notifications", label: "WhatsApp alerts", group: "Operate", phase: 5, built: true, summary: "Daily shift and plan messages, reminders and delivery history." },
   { href: "/app/finops", label: "FinOps", group: "Operate", phase: 6, built: true, summary: "Cost trends, budgets, anomalies and savings." },
+  { href: "/app/brands", label: "Brands", group: "Create", phase: 2, built: true, summary: "Kids and Cloud brands and their content pipeline." },
+  { href: "/app/academy", label: "Academy", group: "Create", phase: 3, built: true, summary: "Lessons, scenarios and quiz questions for the learning site." },
+  { href: "/app/ebooks", label: "eBooks", group: "Create", phase: 4, built: true, summary: "Write, price, publish and export eBooks." },
+  { href: "/app/ebooks/intake", label: "Question intake", group: "Create", phase: 4, built: true, summary: "Paste questions, check answers and sort them into books." },
+  { href: "/app/ebooks/orders", label: "Book orders", group: "Create", phase: 4, built: true, summary: "eBook sales and download links." },
+  { href: "/app/prompts", label: "Prompts", group: "Create", phase: 4, built: true, summary: "The reusable prompt library." },
 ];

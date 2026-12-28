@@ -15,8 +15,11 @@ import { makeOwnerHandler } from "./api/owner-api.js";
 import { makePublicHandler } from "./api/public-api.js";
 import { youtubeFromKey } from "./api/youtube-guard.js";
 import { logger } from "./lib/log.js";
+import { hitLimit } from "./lib/rate-limit.js";
 
 export { pgliteDb, pgDb, type SqlDb };
+export { createStore, type Store } from "./lib/store.js";
+export { HttpError } from "./lib/http.js";
 export type { CostSource };
 export type ApiResult = APIGatewayProxyStructuredResultV2;
 
@@ -76,6 +79,9 @@ export function createBackend(cfg: BackendConfig) {
         requestContext: { requestId: randomUUID(), http: { method: routeKey.split(" ")[0], sourceIp: req.ip } },
       } as never) as Promise<ApiResult>;
     },
+
+    /** Throws 429 after `max` calls in an hour from the same caller. */
+    limit: async (who: string, max: number, message: string) => { await ready(); await hitLimit(doc as never, "items", who, max, message); },
 
     listPublic: async () => { await ready(); return repo.listPublic(); },
 

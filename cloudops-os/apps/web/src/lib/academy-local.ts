@@ -9,7 +9,7 @@ export interface QuizAttempt { at: string; mode: "practice" | "timed" | "daily";
 export interface LearnerState {
   attempts: QuizAttempt[];
   labs: Record<string, { at: string; score: number; max: number }>;
-  lessons: Record<string, { done?: boolean; bookmarked?: boolean; at: string }>;
+  lessons: Record<string, { done?: boolean; bookmarked?: boolean; quizBest?: number; at: string }>;
 }
 const KEY = "cos-academy-v1";
 const empty = (): LearnerState => ({ attempts: [], labs: {}, lessons: {} });

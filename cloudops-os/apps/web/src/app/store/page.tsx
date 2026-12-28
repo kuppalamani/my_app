@@ -1,13 +1,15 @@
 import Link from "next/link";
 import { getPublicBooks } from "@/lib/ebooks/load";
 import { coverDataUrl } from "@/lib/ebooks/cover";
+import { getStore } from "@/lib/store";
 import { Price } from "./Price";
 
 export const revalidate = 300;
 export const metadata = { title: { absolute: "eBooks · AWS certification study guides" } };
 
 export default async function Store() {
-  const books = await getPublicBooks();
+  const [books, store] = await Promise.all([getPublicBooks(), getStore()]);
+  const onSale = new Set((await Promise.all(books.map(async (b) => ((await store?.forSale(String(b.slug)).catch(() => null)) ? b.slug : null)))).filter(Boolean));
   return (
     <section className="bp-wrap py-10">
       <h1 className="ac-h1">AWS certification study guides</h1>
@@ -21,7 +23,7 @@ export default async function Store() {
               <img src={coverDataUrl(b)} alt={`Cover of ${b.title}`} className="aspect-[2/3] w-full rounded-[8px] border border-line shadow-sm transition group-hover:-translate-y-1" />
               <span className="mt-3 block font-semibold leading-snug">{b.title}</span>
               <span className="mt-1 block text-sm text-ink-muted">{b.examCode}{b.stats?.questions ? ` · ${b.stats.questions} practice questions` : ""}</span>
-              <span className="mt-1 block text-sm"><Price b={b} compact /></span>
+              <span className="mt-1 block text-sm"><Price b={b} compact onSale={onSale.has(b.slug)} /></span>
               {b.sampleCount > 0 && <span className="mt-1 block text-xs" style={{ color: "var(--bp-accent)" }}>Free sample available</span>}
             </Link>
           </li>

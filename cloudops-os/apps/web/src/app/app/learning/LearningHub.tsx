@@ -354,7 +354,7 @@ function TopicView({ track, catName, threshold, acts }: { track: Rec; catName?: 
         <h2 className="font-semibold">Lessons <span className="text-sm font-normal text-ink-muted">{videos.length}</span></h2>
         {res.isLoading ? <div className="skeleton h-40" /> : !videos.length
           ? <p className="glass-card p-6 text-center text-sm text-ink-muted">No videos yet. Paste a YouTube video or playlist link above.</p>
-          : <ol className="grid gap-2">{videos.map((v, i) => <LessonRow key={v.id} r={v} n={i + 1} active={v.id === playing} onPlay={() => { setPlaying(v.id); window.scrollTo({ top: 0, behavior: "smooth" }); }} onChanged={refresh} />)}</ol>}
+          : <ol className="grid gap-2">{videos.map((v, i) => <LessonRow key={v.id} r={v} n={i + 1} active={v.id === playing} onPlay={() => { setPlaying(v.id); document.getElementById("ws-scroll")?.scrollTo({ top: 0, behavior: "smooth" }); }} onChanged={refresh} />)}</ol>}
       </section>
 
       {others.length > 0 && (

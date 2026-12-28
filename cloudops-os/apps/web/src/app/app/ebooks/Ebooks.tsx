@@ -73,10 +73,12 @@ export function Ebooks() {
     <div>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm text-ink-muted">{books.data ? `${list.length} books · ${list.filter(isPublic).length} in the store · store is coming soon` : "Loading…"}</p>
+          <p className="text-sm text-ink-muted">{books.data ? `${list.length} books · ${list.filter(isPublic).length} in the store` : "Loading…"}</p>
           <h1 className="text-2xl font-semibold">eBooks</h1>
         </div>
         <div className="flex flex-wrap gap-2">
+          <Link className="btn btn-quiet" href="/app/ebooks/intake">Add questions</Link>
+          <Link className="btn btn-quiet" href="/app/ebooks/orders">Orders</Link>
           <a className="btn btn-quiet" href="/store" target="_blank" rel="noopener noreferrer">Open /store</a>
           <button className="btn btn-primary" onClick={() => setAdding(true)}>New eBook</button>
         </div>
@@ -105,7 +107,7 @@ export function Ebooks() {
                     <span className="text-xs text-ink-muted">{b.examCode ?? "No exam"} · {EBOOK_STATUS_LABEL[b.status as EbookStatus]} · {b.currentVersion ? `v${b.currentVersion}` : "not released"}</span>
                     <span className="mt-2 text-xs text-ink-muted">{fin} of {chs.length} chapters final</span>
                     <span className="h-2 rounded-full bg-tint"><span className="block h-2 rounded-full bg-signal" style={{ width: `${pct}%` }} /></span>
-                    <span className={`mt-1 text-xs ${isPublic(b) ? "text-ok" : "text-ink-faint"}`}>{isPublic(b) ? "Shown in store (coming soon)" : "Private"}</span>
+                    <span className={`mt-1 text-xs ${isPublic(b) ? "text-ok" : "text-ink-faint"}`}>{isPublic(b) ? "Shown in store" : "Private"}</span>
                   </span>
                 </Link>
               </li>
@@ -114,7 +116,7 @@ export function Ebooks() {
         </ul>
       )}
       {books.data && !list.length && !missing.length && <p className="glass-card mt-5 p-6 text-center text-ink-muted">No books yet.</p>}
-      <p className="mt-6 text-xs text-ink-faint">The store shows books as coming soon: nothing can be bought until payments are set up and you approve the launch. Questions must be your own original practice material, never real exam questions.</p>
+      <p className="mt-6 text-xs text-ink-faint">Nothing can be bought until you open the store on the Orders page. Questions must be your own original practice material, never real exam questions.</p>
       <NewBook open={adding} onClose={() => setAdding(false)} />
     </div>
   );

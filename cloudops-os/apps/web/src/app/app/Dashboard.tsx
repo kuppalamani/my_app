@@ -1,21 +1,33 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { DASHBOARD_WIDGETS, type Dashboard as Data, type WidgetId } from "@cloudops/core";
 import { api } from "@/lib/api";
 import { Dialog } from "@/components/app/Dialog";
 import { useToast } from "@/components/app/Toaster";
+import { Icon } from "@/components/app/icons";
+import { dashboardQuery, type DashboardPayload } from "@/lib/dashboard-query";
+import { PathAccordion, TopicRing } from "./LearningPath";
 
-type Payload = { data: Data; finops: { daily: Array<{ date: string; total: number }>; monthLabel: string; forecast: number | null } | null; layout: { order?: string[]; hidden?: string[] } | null; failed: string[] };
+type Payload = DashboardPayload;
 type Layout = { order: WidgetId[]; hidden: WidgetId[] };
 
 const ALL = DASHBOARD_WIDGETS.map((w) => w.id) as WidgetId[];
+/** Container-based, so panels fit whether the assistant is open or not. */
 const SPAN: Record<WidgetId, string> = {
-  focus: "lg:col-span-7", recommendations: "lg:col-span-5", learning: "lg:col-span-8", goals: "lg:col-span-4", calendar: "lg:col-span-5",
-  career: "lg:col-span-7", projects: "lg:col-span-4", creator: "lg:col-span-8", academy: "lg:col-span-6", finops: "lg:col-span-6", timeline: "lg:col-span-12",
+  focus: "@3xl:col-span-6", recommendations: "@3xl:col-span-6", goals: "@3xl:col-span-6", calendar: "@3xl:col-span-6", timeline: "@3xl:col-span-12",
+  learning: "@3xl:col-span-12", career: "@3xl:col-span-7", projects: "@3xl:col-span-5", creator: "@3xl:col-span-12", academy: "@3xl:col-span-12", finops: "@3xl:col-span-12",
 };
+const TABS = [
+  { id: "overview", label: "Overview", widgets: ["focus", "goals", "calendar", "recommendations", "timeline"] },
+  { id: "learning", label: "Learning", widgets: ["learning"] },
+  { id: "career", label: "Career", widgets: ["career", "projects"] },
+  { id: "content", label: "Content", widgets: ["creator", "academy"] },
+  { id: "costs", label: "Costs", widgets: ["finops"] },
+] as const satisfies ReadonlyArray<{ id: string; label: string; widgets: readonly WidgetId[] }>;
+type TabId = (typeof TABS)[number]["id"];
 const hm = (m: number) => { const r = Math.round(m); return r >= 60 ? `${Math.floor(r / 60)}h ${r % 60 ? `${r % 60}m` : ""}`.trim() : `${r}m`; };
 const dayLabel = (d: string, today: string) => {
   const diff = Math.round((Date.parse(`${d}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86400000);
@@ -39,7 +51,7 @@ function normalise(l: Payload["layout"]): Layout {
 
 function Card({ id, title, href, link, children, className = "" }: { id: string; title: string; href?: string; link?: string; children: React.ReactNode; className?: string }) {
   return (
-    <section aria-labelledby={`w-${id}`} className={`glass-panel flex min-w-0 flex-col gap-3 p-4 sm:p-5 ${className}`}>
+    <section aria-labelledby={`w-${id}`} className={`@container glass-panel flex min-w-0 flex-col gap-3 p-4 sm:p-5 ${className}`}>
       <div className="flex items-baseline justify-between gap-3">
         <h2 id={`w-${id}`} className="text-[15px] font-semibold">{title}</h2>
         {href && <Link href={href} className="shrink-0 text-xs text-signal hover:underline">{link ?? "Open"} →</Link>}
@@ -49,7 +61,7 @@ function Card({ id, title, href, link, children, className = "" }: { id: string;
   );
 }
 
-function Meter({ pct, tone = "var(--color-m-green)", marker }: { pct: number; tone?: string; marker?: number | null }) {
+function Meter({ pct, tone = "var(--color-signal)", marker }: { pct: number; tone?: string; marker?: number | null }) {
   return (
     <span className="relative block h-2 rounded-full bg-tint-strong">
       <span className="block h-full rounded-full" style={{ width: `${Math.min(100, Math.max(pct ? 2 : 0, pct))}%`, background: tone }} />
@@ -75,15 +87,15 @@ function Focus({ d }: { d: Data }) {
   const t = d.today, s = t.shift;
   return (
     <Card id="focus" title="Today's focus" href="/app/goals" link="All tasks">
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <Link href="/app/roster" className="rounded-[10px] border border-line p-3 hover:border-signal">
+      <div className="grid grid-cols-1 gap-3 @md:grid-cols-2">
+        <Link href="/app/roster" className="rounded-[14px] border border-line p-3 hover:border-signal">
           <span className="text-xs text-ink-muted">{s ? (s.inProgress ? "On shift now" : "Next shift") : "Roster"}</span>
           {s ? <>
             <span className="block text-lg font-semibold capitalize">{s.label} · {s.startText}–{s.endText}</span>
             <span className="text-xs text-ink-muted">{s.inProgress ? `Ends at ${s.endText}` : s.hoursAway < 24 ? `Starts in ${s.hoursAway < 1 ? "under an hour" : `${Math.round(s.hoursAway)}h`}` : dayLabel(s.date, t.date)}</span>
           </> : <span className="block text-sm text-ink-muted">No upcoming shift. Add your roster.</span>}
         </Link>
-        <Link href={d.learning.next ? `/app/learning?topic=${d.learning.next.trackId}` : "/app/learning"} className="rounded-[10px] border border-line p-3 hover:border-signal">
+        <Link href={d.learning.next ? `/app/learning?topic=${d.learning.next.trackId}` : "/app/learning"} className="rounded-[14px] border border-line p-3 hover:border-signal">
           <span className="text-xs text-ink-muted">{d.learning.next?.resume ? "Resume learning" : "Next lesson"}</span>
           {d.learning.next ? <>
             <span className="block truncate text-lg font-semibold">{d.learning.next.title}</span>
@@ -115,7 +127,7 @@ function Recs({ d }: { d: Data }) {
       <ul className="grid gap-2">
         {d.recommendations.map((r) => (
           <li key={r.id}>
-            <Link href={r.href} className="flex gap-3 rounded-[10px] border border-line p-3 hover:border-signal">
+            <Link href={r.href} className="flex gap-3 rounded-[14px] border border-line p-3 hover:border-signal">
               <span aria-hidden className="mt-1.5 h-2 w-2 shrink-0 rounded-full" style={{ background: tone[r.tone] }} />
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-semibold">{r.title}</span>
@@ -134,18 +146,18 @@ function LearningW({ d }: { d: Data }) {
   const L = d.learning, max = Math.max(60, ...L.series.map((x) => x.minutes)), daily = L.weeklyTargetMinutes / 7;
   return (
     <Card id="learning" title="Learning" href="/app/learning" link="Open learning">
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-4 @2xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <div className="min-w-0">
           <p className="text-xs text-ink-muted">Minutes per day, last 4 weeks · dashed line is your daily target ({hm(daily)})</p>
           <div className="relative mt-3 flex h-36 items-end gap-[3px] border-b border-line" role="img" aria-label={`Learning minutes per day for 28 days. This week ${hm(L.weekMinutes)}.`}>
             <span className="absolute inset-x-0 border-t border-dashed border-m-amber" style={{ bottom: `${(daily / max) * 100}%` }} />
             {L.series.map((x) => (
               <span key={x.date} title={`${x.date}: ${x.minutes} min`} className="flex-1 rounded-t-[3px]"
-                style={{ height: `${Math.max(x.minutes ? 3 : 1, (x.minutes / max) * 100)}%`, background: x.date === d.today.date ? "var(--color-signal)" : x.minutes >= daily ? "var(--color-m-green)" : x.minutes ? "color-mix(in srgb, var(--color-m-green) 50%, transparent)" : "var(--color-tint-strong)" }} />
+                style={{ height: `${Math.max(x.minutes ? 3 : 1, (x.minutes / max) * 100)}%`, background: x.minutes >= daily ? "var(--color-signal)" : x.minutes ? "color-mix(in srgb, var(--color-signal) 50%, transparent)" : "var(--color-tint-strong)" }} />
             ))}
           </div>
           <div className="mt-1 flex justify-between text-[11px] text-ink-faint"><span>4 weeks ago</span><span>Today</span></div>
-          <dl className="mt-3 grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
+          <dl className="mt-3 grid grid-cols-2 gap-2 text-sm @md:grid-cols-4">
             {[["Today", hm(L.todayMinutes)], ["This week", hm(L.weekMinutes)], ["This month", hm(L.monthMinutes)], ["Streak", `${L.streak} day${L.streak === 1 ? "" : "s"}`]].map(([k, v]) => (
               <div key={k}><dt className="text-xs text-ink-muted">{k}</dt><dd className="font-semibold tabular-nums">{v}</dd></div>
             ))}
@@ -187,7 +199,7 @@ function Goals({ d }: { d: Data }) {
         ))}
         {!d.goals.rows.length && <li className="text-sm text-ink-muted">No active goals. Set one with a target date to track pace.</li>}
       </ul>
-      {d.goals.rows.length > 0 && <p className="mt-auto text-xs text-ink-muted">The black tick marks where you should be by now. {d.goals.completed} goals completed so far.</p>}
+      {d.goals.rows.length > 0 && <p className="mt-auto text-xs text-ink-muted">The tick marks where you should be by now. {d.goals.completed} goals completed so far.</p>}
     </Card>
   );
 }
@@ -226,12 +238,12 @@ function Career({ d }: { d: Data }) {
   const c = d.career, max = Math.max(1, ...c.workByCategory.map((x) => x.n));
   return (
     <Card id="career" title="Work and career" href="/app/work" link="Work log">
-      <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-3 text-sm @md:grid-cols-4">
         {[["Logged this month", String(c.workThisMonth)], ["Incidents", String(c.incidentsThisMonth)], ["Shifts this month", String(c.shiftsThisMonth)], ["Interview mastery", `${c.interviewMastery}%`]].map(([k, v]) => (
           <div key={k}><dt className="text-xs text-ink-muted">{k}</dt><dd className="text-lg font-semibold tabular-nums">{v}</dd></div>
         ))}
       </dl>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 @md:grid-cols-2">
         <div>
           <p className="text-xs text-ink-muted">Work by type this month</p>
           <ul className="mt-2 grid gap-1.5 text-sm">
@@ -279,11 +291,11 @@ function Creator({ d }: { d: Data }) {
   const STAGE = ["idea", "script", "video", "editing", "review", "scheduled", "published"];
   return (
     <Card id="creator" title="Creator studio" href="/app/brands" link="Brands">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 @md:grid-cols-2">
         {d.creator.brands.map((b) => {
           const st = b.stages.filter((x) => STAGE.includes(x.s)), max = Math.max(1, ...st.map((x) => x.n));
           return (
-            <div key={b.key} className="min-w-0 rounded-[10px] border border-line p-3">
+            <div key={b.key} className="min-w-0 rounded-[14px] border border-line p-3">
               <p className="font-semibold">{b.name}</p>
               <p className="text-xs text-ink-muted">{b.total} items · {b.published30} published in 30 days · {b.upcoming} planned this week</p>
               <ul className="mt-2 grid gap-1 text-xs">
@@ -348,7 +360,7 @@ function Finops({ d, f }: { d: Data; f: Payload["finops"] }) {
 function Timeline({ d }: { d: Data }) {
   return (
     <Card id="timeline" title="Recent activity">
-      <ol className="grid grid-cols-1 gap-x-8 sm:grid-cols-2 xl:grid-cols-3">
+      <ol className="grid grid-cols-1 gap-x-8 @md:grid-cols-2 @5xl:grid-cols-3">
         {d.timeline.map((t, k) => (
           <li key={k} className="flex items-baseline gap-3 border-t border-line py-2 text-sm">
             <span className="w-16 shrink-0 text-xs tabular-nums text-ink-faint">{ago(t.at)}</span>
@@ -396,16 +408,9 @@ export function Dashboard() {
   const qc = useQueryClient();
   const toast = useToast();
   const [edit, setEdit] = useState(false);
-  const q = useQuery({
-    queryKey: ["dashboard"],
-    queryFn: async () => {
-      const r = await fetch("/api/dashboard", { cache: "no-store" });
-      const body = await r.json();
-      if (!r.ok) throw new Error(body?.error?.message ?? "Could not load the dashboard.");
-      return body as Payload;
-    },
-    staleTime: 60_000,
-  });
+  const q = useQuery(dashboardQuery);
+  const [tab, setTab] = useState<TabId>("overview");
+  const tabRefs = useRef<Partial<Record<TabId, HTMLButtonElement | null>>>({});
   const layout = normalise(q.data?.layout ?? null);
   const saveLayout = async (l: Layout) => {
     try {
@@ -420,7 +425,7 @@ export function Dashboard() {
 
   if (q.isError) return <p role="alert" className="glass-card p-4 text-danger-ink">{(q.error as Error).message} <button className="underline" onClick={() => q.refetch()}>Try again</button></p>;
   if (!q.data) return (
-    <div className="dash grid gap-3" aria-busy="true">
+    <div className="dash grid gap-3 p-5" aria-busy="true">
       <div className="skeleton h-14 w-72" />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">{Array.from({ length: 8 }, (_, k) => <div key={k} className="skeleton h-24" />)}</div>
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-12"><div className="skeleton h-72 lg:col-span-7" /><div className="skeleton h-72 lg:col-span-5" /></div>
@@ -434,36 +439,76 @@ export function Dashboard() {
     career: <Career d={d} />, projects: <Projects d={d} />, creator: <Creator d={d} />, academy: <AcademyW d={d} />, finops: <Finops d={d} f={q.data.finops} />, timeline: <Timeline d={d} />,
   };
 
-  return (
-    <div className="dash grid gap-4">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-sm text-ink-muted">{date}</p>
-          <h1 className="text-2xl font-semibold sm:text-3xl">{greeting()}, Mani</h1>
-        </div>
-        <div className="flex gap-2">
-          <button className="btn btn-quiet" onClick={() => q.refetch()} disabled={q.isFetching}>{q.isFetching ? "Refreshing…" : "Refresh"}</button>
-          <button className="btn btn-quiet" onClick={() => setEdit(true)}>Customize</button>
-        </div>
-      </header>
-      {q.data.failed.length > 0 && <p role="status" className="glass-card p-3 text-sm text-m-amber">Some data couldn&apos;t load ({q.data.failed.join(", ")}). The rest is up to date.</p>}
+  const shift = d.today.shift, next = d.learning.next;
+  const shown = layout.order.filter((id) => !layout.hidden.includes(id) && (TABS.find((t) => t.id === tab)!.widgets as readonly string[]).includes(id));
+  const onKey = (e: React.KeyboardEvent) => {
+    const i = TABS.findIndex((t) => t.id === tab), step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    if (!step) return;
+    e.preventDefault();
+    const to = TABS[(i + step + TABS.length) % TABS.length]!.id;
+    setTab(to); tabRefs.current[to]?.focus();
+  };
+  const facts: Array<[string, React.ReactNode, string]> = [
+    [shift?.inProgress ? "On shift until" : "Next shift", shift ? (shift.inProgress ? shift.endText : `${dayLabel(shift.date, d.today.date)}, ${shift.startText}`) : "Not set", "/app/roster"],
+    ["Learning streak", `${o.streak} day${o.streak === 1 ? "" : "s"}`, "/app/learning"],
+    ["Open tasks", <>{o.tasksOpen}{o.tasksOverdue ? <span className="text-danger-ink"> · {o.tasksOverdue} late</span> : null}</>, "/app/goals"],
+    ["Goals progress", <>{o.goalsAvgPct}%{o.goalsBehind ? <span className="text-m-amber"> · {o.goalsBehind} behind</span> : null}</>, "/app/goals"],
+    ["Interview cards due", d.today.interviewDue, "/app/interviews"],
+    ["AWS this month", o.finopsMtd == null ? "Not connected" : <>${o.finopsMtd.toFixed(2)}{o.finopsSample ? <span className="font-normal text-ink-muted"> sample</span> : null}</>, "/app/finops"],
+  ];
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Kpi label="Learning this week" value={hm(o.learningWeekMinutes)} href="/app/learning" tone={o.learningDeltaPct == null ? undefined : o.learningDeltaPct >= 0 ? "good" : "bad"}
-          sub={o.learningDeltaPct == null ? "first week tracked" : `${o.learningDeltaPct >= 0 ? "▲" : "▼"} ${Math.abs(o.learningDeltaPct)}% vs last week`} />
-        <Kpi label="Streak" value={`${o.streak}d`} href="/app/learning" sub={d.learning.todayMinutes ? "studied today" : o.streak ? "study today to keep it" : "start one today"} tone={d.learning.todayMinutes ? "good" : o.streak ? "warn" : undefined} />
-        <Kpi label="Lessons done" value={`${o.lessonsPct}%`} href="/app/learning" sub={`${d.learning.lessonsDone} of ${d.learning.lessons}`} />
-        <Kpi label="Goals progress" value={`${o.goalsAvgPct}%`} href="/app/goals" sub={o.goalsBehind ? `${o.goalsBehind} need attention` : `${d.goals.active} on track`} tone={o.goalsBehind ? "warn" : "good"} />
-        <Kpi label="Open tasks" value={String(o.tasksOpen)} href="/app/goals" sub={o.tasksOverdue ? `${o.tasksOverdue} overdue` : "none overdue"} tone={o.tasksOverdue ? "bad" : "good"} />
-        <Kpi label="Work logged" value={String(o.workThisMonth)} href="/app/work" sub="this month" />
-        <Kpi label="Published" value={String(o.published)} href="/app/academy" sub="on Learn with Mani" />
-        <Kpi label="AWS this month" value={o.finopsMtd == null ? "—" : `$${o.finopsMtd.toFixed(0)}`} href="/app/finops"
-          sub={o.finopsMtd == null ? "not connected" : o.finopsBudget ? `${Math.round((o.finopsMtd / o.finopsBudget) * 100)}% of budget` : o.finopsSample ? "sample data" : "no budget set"}
-          tone={o.finopsBudget && o.finopsMtd != null && o.finopsMtd >= o.finopsBudget * 0.8 ? "bad" : undefined} />
+  return (
+    <div className="dash @container pb-10">
+      <div className="relative border-b border-line px-4 pb-5 pt-5 sm:px-6">
+        <div aria-hidden className="ws-grid pointer-events-none absolute left-0 top-0 h-32 w-72" />
+        <div className="relative grid gap-5 @3xl:grid-cols-[minmax(0,1fr)_minmax(280px,340px)]">
+          <header className="flex min-w-0 flex-col items-start">
+            <span aria-hidden className="ws-heroicon flex h-14 w-14 items-center justify-center rounded-2xl"><Icon name="/app" size={22} /></span>
+            <p className="mt-auto pt-6 text-sm text-ink-muted">{date}</p>
+            <h1 className="mt-0.5 text-[26px] font-semibold">{greeting()}, Mani</h1>
+            <p className="mt-1.5 max-w-[56ch] text-[15px] text-ink-muted">
+              {next ? <>{next.resume ? "Pick up" : "Start"} <Link href={`/app/learning?topic=${next.trackId}`} className="font-medium text-signal hover:underline">{next.title}</Link>{next.minutesLeft ? <>, {hm(next.minutesLeft)} left</> : null}. </> : null}
+              {o.tasksOverdue ? <><Link href="/app/goals" className="font-medium text-signal hover:underline">{o.tasksOverdue} task{o.tasksOverdue > 1 ? "s are" : " is"} overdue</Link>.</> : d.today.dueTodayCount ? <><Link href="/app/goals" className="font-medium text-signal hover:underline">{d.today.dueTodayCount} due today</Link>.</> : "Nothing is overdue."}
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2.5">
+              <Link href={next ? `/app/learning?topic=${next.trackId}` : "/app/learning"} className="btn btn-primary"><Icon name="play" size={16} />{next?.resume ? "Resume learning" : "Start learning"}</Link>
+              <button className="btn btn-quiet" onClick={() => setEdit(true)}><Icon name="sliders" size={17} />Customize</button>
+              <button className="btn btn-quiet w-11 px-0" aria-label="Refresh" title="Refresh" onClick={() => q.refetch()} disabled={q.isFetching}><Icon name="refresh" size={17} className={q.isFetching ? "animate-spin" : ""} /></button>
+            </div>
+          </header>
+          <section aria-labelledby="now-h" className="glass-panel p-5">
+            <h2 id="now-h" className="font-semibold">Right now</h2>
+            <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3">
+              {facts.map(([k, v, href]) => <div key={k} className="min-w-0"><dt className="text-[13px] text-ink-muted">{k}</dt><dd className="font-medium tabular-nums"><Link href={href} className="hover:text-signal hover:underline">{v}</Link></dd></div>)}
+            </dl>
+          </section>
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        {layout.order.filter((id) => !layout.hidden.includes(id)).map((id) => <div key={id} className={`flex min-w-0 ${SPAN[id]} [&>section]:flex-1`}>{W[id]}</div>)}
+      <div className="grid gap-4 px-4 pt-5 sm:px-6">
+        {q.data.failed.length > 0 && <p role="status" className="glass-card p-3 text-sm text-m-amber">Some data couldn&apos;t load ({q.data.failed.join(", ")}). The rest is up to date.</p>}
+        <div role="tablist" aria-label="Dashboard sections" onKeyDown={onKey} className="ws-scroll flex gap-1 overflow-x-auto rounded-full bg-tint-strong p-1">
+          {TABS.map((t) => <button key={t.id} ref={(el) => { tabRefs.current[t.id] = el; }} role="tab" id={`tab-${t.id}`} aria-selected={tab === t.id} aria-controls="dash-panel" tabIndex={tab === t.id ? 0 : -1} onClick={() => setTab(t.id)} className="ws-tab min-h-11 flex-1 whitespace-nowrap rounded-full px-4 text-[15px]">{t.label}</button>)}
+        </div>
+
+        <div key={tab} role="tabpanel" id="dash-panel" aria-labelledby={`tab-${tab}`} className="rise grid gap-4">
+          {tab === "learning" && (
+            <div className="grid grid-cols-1 items-start gap-4 @3xl:grid-cols-[minmax(0,1fr)_minmax(260px,320px)]"><PathAccordion d={d} /><TopicRing d={d} /></div>
+          )}
+          {tab === "overview" && (
+            <div className="grid grid-cols-2 gap-3 @3xl:grid-cols-4">
+              <Kpi label="Learning, last 7 days" value={hm(o.learningWeekMinutes)} href="/app/learning" tone={o.learningDeltaPct == null ? undefined : o.learningDeltaPct >= 0 ? "good" : "bad"}
+                sub={o.learningDeltaPct == null ? "First week tracked" : `${o.learningDeltaPct >= 0 ? "▲" : "▼"} ${Math.abs(o.learningDeltaPct)}% vs week before`} />
+              <Kpi label="Lessons done" value={`${o.lessonsPct}%`} href="/app/learning" sub={`${d.learning.lessonsDone} of ${d.learning.lessons}`} />
+              <Kpi label="Work logged" value={String(o.workThisMonth)} href="/app/work" sub="This month" />
+              <Kpi label="Live on learning site" value={String(o.published)} href="/app/academy" sub="Lessons, labs, questions" />
+            </div>
+          )}
+          {shown.length > 0 && <div className="grid grid-cols-1 gap-4 @3xl:grid-cols-12">
+            {shown.map((id) => <div key={id} className={`flex min-w-0 ${SPAN[id]} [&>section]:flex-1`}>{W[id]}</div>)}
+          </div>}
+          {!shown.length && tab !== "learning" && tab !== "overview" && <p className="glass-panel p-6 text-center text-sm text-ink-muted">Every panel in this tab is hidden. <button className="font-semibold text-signal hover:underline" onClick={() => setEdit(true)}>Choose panels</button></p>}
+        </div>
       </div>
       <Customize open={edit} onClose={() => setEdit(false)} layout={layout} onSave={saveLayout} />
     </div>

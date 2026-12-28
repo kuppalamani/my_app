@@ -1,6 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { devBypass, SESSION_COOKIE } from "@/lib/auth-config";
+import { learnRoute } from "@/lib/learn-host";
 import { githubLoginEnabled, verifySession } from "@/lib/session-edge";
+
+/** Paths that need the owner. Everything else the matcher covers is public and only gets the domain rules. */
+const PRIVATE = /^\/(app|api\/v1|api\/files)(\/|$)/;
 
 /** Better Auth's session cookie, with and without the secure-cookie prefix. */
 const EMAIL_COOKIES = ["__Secure-better-auth.session_token", "better-auth.session_token"];
@@ -14,6 +18,13 @@ const EMAIL_COOKIES = ["__Secure-better-auth.session_token", "better-auth.sessio
 export async function middleware(req: NextRequest) {
   const path = req.nextUrl.pathname;
   const isApi = path.startsWith("/api/");
+  // Domain rules come first: on the learning site's own domain the private workspace doesn't exist.
+  const r = learnRoute(req.headers.get("host"), path, req.nextUrl.search);
+  if (r.do === "home") return NextResponse.rewrite(new URL("/academy", req.url));
+  if (r.do === "allow") return NextResponse.next();
+  if (r.do === "move") return NextResponse.redirect(r.to, 308);
+  if (r.do === "block") return isApi ? NextResponse.json({ error: { code: "not_found", message: "Not found." } }, { status: 404 }) : NextResponse.redirect(new URL("/", req.url));
+  if (!PRIVATE.test(path)) return NextResponse.next();
   const forward = () => {
     const headers = new Headers(req.headers);
     headers.set("x-pathname", path);
@@ -33,4 +44,4 @@ export async function middleware(req: NextRequest) {
   return NextResponse.redirect(login);
 }
 
-export const config = { matcher: ["/app/:path*", "/api/v1/:path*", "/api/files/:path*"] };
+export const config = { matcher: ["/app/:path*", "/api/v1/:path*", "/api/files/:path*", "/((?!_next/|.*\\.[a-z0-9]{2,5}$).*)"] };

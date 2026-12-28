@@ -21,6 +21,13 @@ const csp = [
   "form-action 'self'",
 ].join("; ");
 
+// Only the checkout page may load the payment provider's script and window.
+const checkoutCsp = csp
+  .replace("script-src 'self'", "script-src 'self' https://checkout.razorpay.com https://cdn.razorpay.com")
+  .replace("img-src 'self'", "img-src 'self' https://*.razorpay.com")
+  .replace("connect-src 'self'", "connect-src 'self' https://*.razorpay.com")
+  .replace("frame-src ", "frame-src https://*.razorpay.com ");
+
 const config: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
@@ -46,6 +53,13 @@ const config: NextConfig = {
       // Private files set their own stricter sandbox policy.
       source: "/((?!api/files/).*)",
       headers: [{ key: "Content-Security-Policy", value: csp }],
+    }, {
+      source: "/store/:slug/buy",
+      headers: [{ key: "Content-Security-Policy", value: checkoutCsp }],
+    }, {
+      // The download link is a key: don't pass it on to other sites or keep it in caches.
+      source: "/store/order",
+      headers: [{ key: "Cache-Control", value: "private, no-store" }, { key: "X-Robots-Tag", value: "noindex" }],
     }, {
       source: "/(.*)",
       headers: [
