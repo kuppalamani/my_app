@@ -3,13 +3,15 @@
  * Shown at /app/prompts. The owner can save an edited copy of any prompt (a PromptTemplate with
  * the same key), which then takes priority over the version here.
  */
+import { KIDS_SERIES_PROMPTS } from "./kids-year.js";
+
 export interface LibraryPrompt { key: string; title: string; category: string; group: string; usedFor: string; body: string }
 
-export const PROMPT_GROUPS = ["Weekly plan", "Cloud brand", "Kids brand", "Videos and images", "Safety", "Academy and eBooks", "Setup"] as const;
+export const PROMPT_GROUPS = ["Weekly plan", "Cloud brand", "Kids brand", "Kids video series", "Videos and images", "Safety", "Academy and eBooks", "Setup"] as const;
 
 export const PROMPT_BRAND_FACTS = "- Cloud brand: AWS, SRE, DevOps, platform engineering, production troubleshooting, certification prep. Voice: calm on-call engineer, practical, no hype. Audience: freshers to mid-level engineers in India and worldwide.\n- Kids brand: original characters only, ages 3–8, gentle stories, one small lesson per video. Made for kids. No real brands, no famous characters, no scary content, no requests for comments or personal details.";
 
-export const PROMPT_LIBRARY: LibraryPrompt[] = [
+const BASE_PROMPTS: LibraryPrompt[] = [
   {
     "key": "weekly_plan",
     "title": "Weekly planning run (runs every Sunday at 9 pm IST)",
@@ -171,6 +173,8 @@ export const PROMPT_LIBRARY: LibraryPrompt[] = [
     "body": "Read \"CloudOps OS handover.md\" and \"CloudOps OS prompts.md\" in this project.\n1. Add a Prompts section at /app/prompts: every prompt from the library, grouped (Weekly plan, Cloud, Kids, Video and images, Academy, eBooks, Safety), with placeholders highlighted, a copy button, a \"last used\" date, and editing. Store them as PromptTemplate records (private).\n2. Add a weekly content inbox in /app/brands: a \"Week of …\" view with every proposed item, Approve / Edit / Skip per item, and \"Approve all\".\n3. Add an automation endpoint that accepts the weekly JSON from the Sunday run (token-protected, drafts only, never publishes).\n4. Add posting: Instagram API (Instagram Login, own professional account, tokens stored server-side) and YouTube Data API (OAuth, made-for-kids flag), posting only approved items from the daily cron, with a log and retry.\n5. Run all checks, show screenshots, and give me the push steps. Ask before creating any scheduled task or connecting any account."
   }
 ];
+
+export const PROMPT_LIBRARY: LibraryPrompt[] = [...BASE_PROMPTS, ...KIDS_SERIES_PROMPTS];
 
 export const promptVariables = (body: string) => [...new Set([...body.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]!))];
 

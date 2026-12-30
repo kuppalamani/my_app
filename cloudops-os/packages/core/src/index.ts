@@ -26,3 +26,4 @@ export * from "./prompt-library.js";
 export * from "./learning-catalog.js";
 export * from "./dashboard.js";
 export * from "./assistant.js";
+export * from "./kids-year.js";

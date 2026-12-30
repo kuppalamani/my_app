@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { PROMPT_BRAND_FACTS, PROMPT_GROUPS, PROMPT_LIBRARY, promptLibraryMarkdown, promptVariables } from "@cloudops/core";
 import { api, type Rec } from "@/lib/api";
 import { useToast } from "@/components/app/Toaster";
+import { KidsYearPlan } from "./KidsYearPlan";
 
 const errText = (e: unknown) => (e instanceof Error ? e.message : "Something went wrong. Try again.");
 const human = (v: string) => v.replace(/_/g, " ").replace(/^\w/, (c) => c.toUpperCase());
@@ -20,6 +21,7 @@ export function PromptLibrary() {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
+  const [tab, setTab] = useState<"library" | "kids">("library");
 
   // My saved version of a prompt (same key) takes priority over the library text.
   const own = useMemo(() => new Map((mine.data ?? []).map((t: Rec) => [t.key, t])), [mine.data]);
@@ -72,6 +74,15 @@ export function PromptLibrary() {
         </div>
         <button className="btn btn-quiet" onClick={download}>Download as document</button>
       </div>
+
+      <div className="mt-4 flex gap-1 border-b border-line" role="tablist" aria-label="Prompt views">
+        {([["library", "Prompt library"], ["kids", "Kids 2027 daily plan"]] as const).map(([k, l]) => (
+          <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
+            className={`-mb-px border-b-2 px-3 py-2 text-sm ${tab === k ? "border-signal font-semibold text-ink" : "border-transparent text-ink-muted hover:text-ink"}`}>{l}</button>
+        ))}
+      </div>
+
+      {tab === "kids" ? <div className="mt-5"><KidsYearPlan templates={new Map(prompts.map((x) => [x.key, x.body]))} /></div> : (
 
       <div className="mt-5 grid gap-5 lg:grid-cols-[300px_minmax(0,1fr)]">
         <aside className="grid content-start gap-3">
@@ -143,6 +154,7 @@ export function PromptLibrary() {
           </div>
         </section>
       </div>
+      )}
     </div>
   );
 }
